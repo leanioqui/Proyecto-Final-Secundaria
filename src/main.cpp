@@ -183,7 +183,7 @@ void tecladoSemanal(uint8_t *ptr){
 
      }
   }
- 
+  
       for(posicion=0; posicion <=8 && !apretoEnter; posicion++){
        presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
        if(posicion==8)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
