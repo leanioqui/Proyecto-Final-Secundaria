@@ -13,7 +13,7 @@ uint8_t MenuActual=90,PantallaActual=90;//los igualamos a valores inalcanzables 
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
 enum{PASTILLA_1, PASTILLA_2, PASTILLA_3, PASTILLA_4};
-enum{HORA,DURACION,INTERVALO,PASTILLA,ATRAS,CONFIRMADO,};
+enum{DURACION,INTERVALO,PASTILLA,ATRAS,CONFIRMADO};
 
 typedef struct {//definicion de la estructura para las alarmas
   DateTime Proxima;
@@ -140,7 +140,7 @@ void dibujarTick(int fila){
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(45,45);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,45,45,tick);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
-  img.pushSprite(205,70+45*fila,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.pushSprite(205,70+60*fila,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
 }
 
@@ -282,6 +282,7 @@ void tecladoTiempo(DateTime actual){
 }
 
 void tecladoNumerico(void *variable,int8_t caso){
+ uint8_t limitador;//dependiendo el caso limita el maximo de horas/dias
  TFT_eSPI_Button boton[12];
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
@@ -291,10 +292,12 @@ void tecladoNumerico(void *variable,int8_t caso){
  {
  case INTERVALO:
   tft.drawString("Indique cada cuanto soltar",13,39);
+  limitador=24;
   break;
  
  case DURACION:
   tft.drawString("Indique la duracion en dias",13,39);
+  limitador=180;
   break;
  }
  dibujarRenglon(true);//mide 214x40px y esta en 13,60
@@ -302,7 +305,7 @@ void tecladoNumerico(void *variable,int8_t caso){
  char letras[12][6] = {"1","2","3","4","5","6","7","8","9","CLR","0","ENTER"};//texto de los botones
  int cord_x=13, cord_y=100, ancho=62, alto=45, separacion_x=13, separacion_y=20;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  uint16_t x=500,y=500,posicion,digito=0;
- char resultado[10];
+ char resultado[4]="";//hay que inicializarlo a un espacio porque sino toma caracteres aleatoreos
  boolean presionado=false, apretoEnter=false;
  
  //parte dibujo
@@ -333,7 +336,7 @@ void tecladoNumerico(void *variable,int8_t caso){
        
         else boton[posicion].press(false);  
 
-        if(boton[posicion].justPressed() && digito<4 && posicion!=11){
+        if(boton[posicion].justPressed() && digito<3 && posicion!=11){
           boton[posicion].drawButton(true);
           tft.setTextSize(4);
           tft.setTextColor(TFT_RED);
@@ -343,9 +346,9 @@ void tecladoNumerico(void *variable,int8_t caso){
          }
          if(boton[9].justPressed()){//si se apreto el CLEAR(boton 9) que se reinicie digito y se redibuje el Renglon 
           digito=0;
-          //resultado='0';//a revisar
+          strcpy(resultado," ");//reemplaza todo el string con un espacio
           //int*variable=0;//a revisar
-          dibujarRenglon(true);
+          dibujarRenglon(false);
          }
        
         if(boton[posicion].justReleased()) boton[posicion].drawButton();//dibuja el boton normal despues de ser pulsado 
@@ -353,40 +356,44 @@ void tecladoNumerico(void *variable,int8_t caso){
         if(x<=40 && y<=25) apretoEnter=true;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
      
         if(boton[11].contains(x,y)){//si el se apreta el enter se rompe el for y sale del loop
+          //Serial.println(resultado);
+          if(atoi(resultado)<=limitador){
           *(int*)variable=atoi(resultado);//aca convierto el void pointer al tipo int y lo igualo a atoi que convierte en int los caracteres enviados
           verificados[caso]=true;
           apretoEnter=true;
+          }
+          else{
+            //aviso de que se paso del limite y de cuanto es el limite
+          }
         }
-      }
-     
-    tft.fillScreen(TFT_OLIVE);
-    tft.drawString("siguiente",0,0);
+      }     
 }
 
 uint8_t configAlarma(){
- TFT_eSPI_Button boton[5];
+ TFT_eSPI_Button boton[4];
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
  tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);
  tft.drawString("COMPLETE LOS CAMPOS",6,40);
  botonAtras();//mide 40x25px y esta en 0,0
- char letras[5][26] = {"Hora de inicio","Duracion","Intervalo","Pastilla","CONFIRMAR"};//texto de los botones
- int cord_x=0, cord_y=70, ancho=240, alto=45;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
+ char letras[4][26] = {"Duracion","Intervalo","Pastilla","CONFIRMAR"};//texto de los botones
+ int cord_x=0, cord_y=70, ancho=240, alto=60;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  unsigned short int x=500,y=500,posicion,botonActual=500;//botonActual, x e y inician en 500 para no activar el boton de atras
  boolean presionado=false, apretoEnter=false;
  
  //parte dibujo
-  for(int fila=0; fila<5; fila++){//este for dibuja el menu
+  for(int fila=0; fila<4; fila++){//este for dibuja el menu
+
 
      posicion=fila;
      
-     boton[posicion].initButtonUL(&tft, cord_x, cord_y + fila * (alto),ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE,letras[posicion], 2);//esta funcion dibuja los botones desde las esquina superior izq
+     boton[posicion].initButtonUL(&tft, cord_x, cord_y + fila * (alto),ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE,letras[posicion], 3);//esta funcion dibuja los botones desde las esquina superior izq
      //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
        
-       boton[posicion].drawButtonRectangular(false,false);//funcion personalizada que dibuja botones rectangulares, se le envia false para boton normal y true para invertido. 
-                                                         //aparte se le manda el string que puede ser de mas de 9 caracteres el ultimo parametro es si dibuja el texto en el centro o desde la izq      
-        if(posicion==4){
+     boton[posicion].drawButtonRectangular(false,false);//funcion personalizada que dibuja botones rectangulares, se le envia false para boton normal y true para invertido. 
+                                                        //aparte se le manda el string que puede ser de mas de 9 caracteres el ultimo parametro es si dibuja el texto en el centro o desde la izq      
+        if(posicion==3){
           boton[posicion].initButtonUL(&tft, 0, 250,240, 70,TFT_WHITE, TFT_RED, TFT_WHITE,letras[posicion], 3);//si es el boton de enter letra mas grande y color rojo.
           boton[posicion].drawButtonRectangular(false,true);  // y el texto en el centro                          
         }
@@ -395,9 +402,9 @@ uint8_t configAlarma(){
     if(verificados[INTERVALO])dibujarTick(INTERVALO);  
   }
   //esta es la parte touch
-   for(posicion=0; posicion <=5; posicion++){
+   for(posicion=0; posicion <=4; posicion++){
        presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
-       if(posicion==5)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
+       if(posicion==4)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
        ////Serial.println(posicion);
         if(presionado && boton[posicion].contains(x,y)){
           botonActual=posicion;
@@ -406,45 +413,46 @@ uint8_t configAlarma(){
        
         else boton[posicion].press(false);  
 
-
        /* if(boton[posicion].justPressed()){//si se apreto el boton dibujar invertido
           boton[posicion].drawButtonRectangular(true);
          }
        */
         if(boton[posicion].justReleased()) boton[posicion].drawButtonRectangular();//dibuja el boton normal despues de ser pulsado 
 
+
         if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
 
-        //if(boton[4].justPressed()) return CONFIRMADO;
+
+        if(boton[3].justPressed()) return CONFIRMADO;
      
         switch(botonActual){
-          case HORA:
-          boton[botonActual].drawButtonRectangular(true);
-          //delay con timer2 para que la pantalla dibuje el boton
-          return HORA;
-          break;
+
 
           case DURACION:
           boton[botonActual].drawButtonRectangular(true);
           return DURACION;
           break;
 
+
           case INTERVALO:
           boton[botonActual].drawButtonRectangular(true);
           return INTERVALO;
           break;
+
 
           case PASTILLA:
           boton[botonActual].drawButtonRectangular(true);
           return PASTILLA;
           break;
 
+
           case CONFIRMADO:
+          Serial.println("CONFIRMADO");
           return CONFIRMADO;
           break;
         }
     }
-}  
+}    
 
 uint8_t menuInicio(){
  TFT_eSPI_Button boton[4];
@@ -555,11 +563,14 @@ uint8_t selector1Pastilla(uint8_t*ptr){
    for(posicion=0; posicion <=5 ; posicion++){
        presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
        if(posicion==5)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
-       Serial.println(posicion);
+       //Serial.println(posicion);
         if(presionado && boton[posicion].contains(x,y)){
           pastillaElegida=posicion;
           boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
-          boton[0,1,2,3].drawButton(false);
+          boton[PASTILLA_1].drawButton(false);
+          boton[PASTILLA_2].drawButton(false);
+          boton[PASTILLA_3].drawButton(false);
+          boton[PASTILLA_4].drawButton(false);
           boton[posicion].drawButton(true);
         }
       else boton[posicion].press(false);
@@ -567,7 +578,7 @@ uint8_t selector1Pastilla(uint8_t*ptr){
     if(boton[4].contains(x,y)){//si se apreta enter alternariva a probar boton[4].justReleased
       *ptr=pastillaElegida;
       verificados[PASTILLA]=true;
-      posicion=90;//rompemos el for
+      return CONFIRMADO;
     }
              
     //if(boton[posicion].justReleased()) boton[posicion].drawButton();dibuja el boton normal despues de ser pulsado (en esta funcion necesitamos que quede dibujado para marcar que esta pulsado por eso esta comentado)
@@ -664,21 +675,24 @@ switch (MenuActual){
   //Serial.println("SEXO");
   //Serial.println(PantallaActual);
     int8_t libre=Default;
-    PantallaActual=Default;
-    for(int posicion; posicion<4; posicion++){
+    for(int posicion=0; posicion<4; posicion++){
       if(!Alarma[posicion].Activa){
         libre=posicion;
         posicion=Default;//esta linea o el break rompen el for
         break;
       }
-    } 
-    if (libre==Default){
+    }
+    Serial.println("ACA");
+    unsigned long inicio=millis();
+    unsigned long final; 
+    while (libre==Default && final-inicio>3000){
       tft.fillScreen(TFT_BLACK);
       tft.setTextSize(2);
       tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);
       tft.drawString("Limite de alarmas alcanzado",20,30);//coordenadas a probar
       PantallaActual=ATRAS;//si intenta entrar al case va a ir a default y caer en config alarma, asi que la mandamos al case ATRAS para que no suceda nada
       MenuActual=Default;//en case de que no entre al case ATRAS ya seteamos menuactual a default
+      final =millis();
     }
    
     
@@ -686,21 +700,18 @@ switch (MenuActual){
         
         default:
         PantallaActual=configAlarma();
-        Serial.println("898989");
+        //Serial.println("898989");
         break;
 
-        /*case HORA:
-        tecladoTiempo(Alarma[1].Proxima);
-        PantallaActual=Default;
-        break;*/
-
         case DURACION:
-        tecladoNumerico(&Alarma[libre].Proxima,DURACION);
+        tecladoNumerico(&Alarma[libre].DuracionDias,DURACION);
+        Serial.println(Alarma[libre].DuracionDias);
         PantallaActual=Default;
         break;
 
         case INTERVALO:
         tecladoNumerico(&Alarma[libre].Intervalo,INTERVALO);
+        Serial.println(Alarma[libre].Intervalo);
         PantallaActual=Default;
         break;
 
@@ -715,9 +726,15 @@ switch (MenuActual){
         break;
 
         case CONFIRMADO:
+        Serial.println("CONFIRMADO");
         Alarma[libre].Activa=true;
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
-        verificados[1,2,3,4]=false;//reiniciamos los verificadores al falso para la poxima ves que sean usados
+        verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
+        //Serial.println(Alarma[libre].Activa);
+        //Serial.println(Alarma[libre].CantidadPastillas);
+        Serial.println(Alarma[libre].DuracionDias);
+        //Serial.println(Alarma[libre].Pastilla);
+        Serial.println(Alarma[libre].Intervalo);
         PantallaActual=Default;
         MenuActual=Default;
         break;
@@ -744,5 +761,5 @@ switch (MenuActual){
   
   break;
   }
-  Serial.println("aaaaa");
+  //Serial.println("aaaaa");
 }
