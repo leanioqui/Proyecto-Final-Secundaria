@@ -155,6 +155,15 @@ void dibujarCalendario(){
   img.deleteSprite();
 }
 
+void retrasoMillis(unsigned long tiempo) {
+  unsigned long tiempoInicio = 0;
+  tiempoInicio = millis();
+
+  while (millis() - tiempoInicio < tiempo) {
+
+  }
+}
+
 void tecladoSemanal(uint8_t *ptr){
  TFT_eSPI_Button boton[8];                                    
  char letras[8][6] = {"L","M","X","J","V","S","D","ENTER"};//texto de los botones
@@ -207,9 +216,6 @@ void tecladoSemanal(uint8_t *ptr){
           apretoEnter=true;
         }
    }
- 
-  tft.fillScreen(TFT_BLUE);
-  tft.drawString("siguiente",0,0);
 }
 
 void tecladoTiempo(DateTime actual){
@@ -284,10 +290,8 @@ void tecladoTiempo(DateTime actual){
 void tecladoNumerico(void *variable,int8_t caso){
  uint8_t limitador;//dependiendo el caso limita el maximo de horas/dias
  TFT_eSPI_Button boton[12];
- tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
- tft.setTextSize(2);
- tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);//el color del texto y del fondo del texto
+ //start:
  switch (caso)
  {
  case INTERVALO:
@@ -300,6 +304,9 @@ void tecladoNumerico(void *variable,int8_t caso){
   limitador=180;
   break;
  }
+ tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);//el color del texto y del fondo del texto
+ tft.setTextSize(2);
+ tft.fillScreen(TFT_BLACK);//color del fondo
  dibujarRenglon(true);//mide 214x40px y esta en 13,60
  botonAtras();//mide 40x25px y esta en 0,0
  char letras[12][6] = {"1","2","3","4","5","6","7","8","9","CLR","0","ENTER"};//texto de los botones
@@ -363,7 +370,10 @@ void tecladoNumerico(void *variable,int8_t caso){
           apretoEnter=true;
           }
           else{
-            //aviso de que se paso del limite y de cuanto es el limite
+            tft.fillScreen(TFT_BLACK);
+            tft.print("noooooooooo");
+            retrasoMillis(5000);
+            //goto(start);
           }
         }
       }     
@@ -524,7 +534,7 @@ uint8_t menuInicio(){
           break;
 
           case CONFIGURACION:
-          boton[botonActual].drawButton(true);Serial.println("con");
+          boton[botonActual].drawButton(true);
           return CONFIGURACION;
           break;
         }
