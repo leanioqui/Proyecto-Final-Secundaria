@@ -5,9 +5,10 @@
 #include <TFT_eSPI.h>     
 #include "RTClib.h"
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
-RTC_DS3231 rtc;
+TaskHandle_t Task_2;
 int a=96;
 #define Default 90
+RTC_DS3231 rtc;
 TFT_eSPI tft = TFT_eSPI();
 uint8_t MenuActual=90,PantallaActual=90;//los igualamos a valores inalcanzables para que no arranquen activando nada
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
@@ -34,7 +35,6 @@ typedef struct {//definicion de la estructura para las alarmas
 
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[8];
-//DateTime aver = {6,2,0};
 
 /*void touch_calibrate(){
  
@@ -81,7 +81,7 @@ ProgramadaVar Programadas[8];
 */
 void setup() {
   tft.init();
- Serial.begin(9600);
+  Serial.begin(9600);
 
   // Set the rotation before we calibrate
   tft.setRotation(2);//la parte de los pines es la de arriva
@@ -89,18 +89,16 @@ void setup() {
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
   tft.setTouch(calData);
 
-  // Calibrate the touch screen and retrieve the scaling factors
-  //touch_calibrate();
- 
- 
+  xTaskCreatePinnedToCore(
+    loop2,//la funcion que ejecuta la task
+    "Task_2",//nombbre que le queremos poner
+    1000,//pila??
+    NULL,//nose
+    1,//prioridad
+    &Task_2,//punteron al objeto task
+    0//no se
+  );
 
-  // Draw keypad background
-  //tft.fillScreen(TFT_DARKGREY);
-
-  // Draw number display area and frame
-  /*tft.fillRect(DISP_X, DISP_Y, DISP_W, DISP_H, TFT_BLACK);
-  tft.drawRect(DISP_X, DISP_Y, DISP_W, DISP_H, TFT_WHITE);
-*/
 }
 
 void botonAtras(){
@@ -162,6 +160,24 @@ void retrasoMillis(unsigned long tiempo) {
   while (millis() - tiempoInicio < tiempo) {
 
   }
+}
+
+void loop2 (void *parameter){
+  while (1){
+    for(int i=0; i<4;i++){
+      if(Alarma[i].Proxima==rtc.now()){
+        //->funcion de alarma
+        Alarma[i].Proxima = Alarma[i].Proxima + TimeSpan(0,Alarma[i].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
+        Alarma[i].CantidadPastillas--;
+      }
+    }
+
+    for(int i=0; i<8; i++){
+      //Alarma[i];
+    }
+
+  }
+  
 }
 
 void tecladoSemanal(uint8_t *ptr){
