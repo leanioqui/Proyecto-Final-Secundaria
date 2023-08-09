@@ -5,7 +5,7 @@
 #include <TFT_eSPI.h>     
 #include "RTClib.h"
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
-
+RTC_DS3231 rtc;
 int a=96;
 #define Default 90
 TFT_eSPI tft = TFT_eSPI();
@@ -288,10 +288,14 @@ void tecladoTiempo(DateTime actual){
 }
 
 void tecladoNumerico(void *variable,int8_t caso){
+ start:
+ tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);//el color del texto y del fondo del texto
+ tft.setTextSize(2);
+ tft.fillScreen(TFT_BLACK);//color del fondo
+ Serial.println(caso);
  uint8_t limitador;//dependiendo el caso limita el maximo de horas/dias
  TFT_eSPI_Button boton[12];
  //tft.setTextFont(1); sino se especifica usa la predeterminada
- //start:
  switch (caso)
  {
  case INTERVALO:
@@ -304,9 +308,6 @@ void tecladoNumerico(void *variable,int8_t caso){
   limitador=180;
   break;
  }
- tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);//el color del texto y del fondo del texto
- tft.setTextSize(2);
- tft.fillScreen(TFT_BLACK);//color del fondo
  dibujarRenglon(true);//mide 214x40px y esta en 13,60
  botonAtras();//mide 40x25px y esta en 0,0
  char letras[12][6] = {"1","2","3","4","5","6","7","8","9","CLR","0","ENTER"};//texto de los botones
@@ -314,7 +315,6 @@ void tecladoNumerico(void *variable,int8_t caso){
  uint16_t x=500,y=500,posicion,digito=0;
  char resultado[4]="";//hay que inicializarlo a un espacio porque sino toma caracteres aleatoreos
  boolean presionado=false, apretoEnter=false;
- 
  //parte dibujo
   for(int fila=0; fila<4; fila++){//estos for anidados dibujan el teclado
     for(int columna=0; columna<3; columna++){
@@ -371,9 +371,12 @@ void tecladoNumerico(void *variable,int8_t caso){
           }
           else{
             tft.fillScreen(TFT_BLACK);
-            tft.print("noooooooooo");
+            tft.print("NO VALIDO");
+            tft.println("debe ser menor o igual a");
+            tft.println(limitador);
+            //tft.println(limite);
             retrasoMillis(5000);
-            //goto(start);
+            goto start;//no hay que usarlo, ultimo recurso
           }
         }
       }     
@@ -738,6 +741,7 @@ switch (MenuActual){
         case CONFIRMADO:
         Serial.println("CONFIRMADO");
         Alarma[libre].Activa=true;
+        Alarma[libre].Proxima=rtc.now();
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
         verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
         //Serial.println(Alarma[libre].Activa);
