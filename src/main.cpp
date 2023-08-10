@@ -79,27 +79,6 @@ ProgramadaVar Programadas[8];
   delay(4000);
 }
 */
-void setup() {
-  tft.init();
-  Serial.begin(9600);
-
-  // Set the rotation before we calibrate
-  tft.setRotation(2);//la parte de los pines es la de arriva
-  //touch_calibrate();
-  uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
-  tft.setTouch(calData);
-
-  xTaskCreatePinnedToCore(
-    loop2,//la funcion que ejecuta la task
-    "Task_2",//nombbre que le queremos poner
-    1000,//pila??
-    NULL,//nose
-    1,//prioridad
-    &Task_2,//punteron al objeto task
-    0//no se
-  );
-
-}
 
 void botonAtras(){
   TFT_eSprite atras = TFT_eSprite(&tft);
@@ -164,7 +143,7 @@ void retrasoMillis(unsigned long tiempo) {
 
 void loop2 (void *parameter){
   while (1){
-    for(int i=0; i<4;i++){
+    /*for(int i=0; i<4;i++){
       if(Alarma[i].Proxima==rtc.now()){
         //->funcion de alarma
         Alarma[i].Proxima = Alarma[i].Proxima + TimeSpan(0,Alarma[i].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
@@ -175,9 +154,10 @@ void loop2 (void *parameter){
     for(int i=0; i<8; i++){
       //Alarma[i];
     }
-
-  }
-  
+*/Serial.println("segundo nucleo");
+delay(200);
+  } 
+vTaskDelay(10);
 }
 
 void tecladoSemanal(uint8_t *ptr){
@@ -688,8 +668,31 @@ void salvaPantalla(){
   tft.println("para iniciar");
 }
 
-void loop() {
+void setup() {
+  tft.init();
+  Serial.begin(9600);
 
+  // Set the rotation before we calibrate
+  tft.setRotation(2);//la parte de los pines es la de arriva
+  //touch_calibrate();
+  uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
+  tft.setTouch(calData);
+
+  xTaskCreatePinnedToCore(
+    loop2,//la funcion que ejecuta la task
+    "Task_2",//nombbre que le queremos poner
+    1000,//pila??
+    NULL,//nose
+    1,//prioridad
+    &Task_2,//punteron al objeto task
+    0//no se
+  );
+
+}
+
+void loop() {
+Serial.println("\t\t\tPRIMER CORE");
+//delay(1000);
 /*if (a==96){
   dibujarCalendario();
   a++;
@@ -757,7 +760,7 @@ switch (MenuActual){
         case CONFIRMADO:
         Serial.println("CONFIRMADO");
         Alarma[libre].Activa=true;
-        Alarma[libre].Proxima=rtc.now();
+        //Alarma[libre].Proxima=rtc.now();da problemas 
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
         verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
         //Serial.println(Alarma[libre].Activa);
