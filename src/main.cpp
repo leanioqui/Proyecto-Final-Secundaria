@@ -143,8 +143,8 @@ void retrasoMillis(unsigned long tiempo) {
 
 void loop2 (void *parameter){
   while (1){
-    /*for(int i=0; i<4;i++){
-      if(Alarma[i].Proxima==rtc.now()){
+    for(int i=0; i<4;i++){
+      if(Alarma[i].Proxima==rtc.now() && Alarma[i].Activa){
         //->funcion de alarma
         Alarma[i].Proxima = Alarma[i].Proxima + TimeSpan(0,Alarma[i].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
         Alarma[i].CantidadPastillas--;
@@ -152,9 +152,9 @@ void loop2 (void *parameter){
     }
 
     for(int i=0; i<8; i++){
-      //Alarma[i];
+      //Programadas[i];
     }
-*/Serial.println("segundo nucleo");
+Serial.println("segundo nucleo");
 delay(200);
   } 
 vTaskDelay(10);
