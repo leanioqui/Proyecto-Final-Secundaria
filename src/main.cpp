@@ -143,18 +143,23 @@ void retrasoMillis(unsigned long tiempo) {
 
 void loop2 (void *parameter){
   while (1){
-    /*for(int i=0; i<4;i++){
-      if(Alarma[i].Proxima==rtc.now()){
-        //->funcion de alarma
-        Alarma[i].Proxima = Alarma[i].Proxima + TimeSpan(0,Alarma[i].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
-        Alarma[i].CantidadPastillas--;
+    /*for(int posicion=0; posicion<4; posicion++){
+      if(Alarma[posicion].CantidadPastillas==0){
+        Alarma[posicion].Activa==false;
+      }
+      
+      if(Alarma[posicion].Proxima==rtc.now() && Alarma[posicion].Activa){
+        //-> funcion servomotor
+        //->funcion bomba de agua
+        //->funcion de sonido alarma
+        //Alarma[posicion].Proxima = Alarma[posicion].Proxima + TimeSpan(0,Alarma[posicion].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
+        Alarma[posicion].CantidadPastillas--;
       }
     }
-
-    for(int i=0; i<8; i++){
-      //Alarma[i];
-    }
-*/Serial.println("segundo nucleo");
+    /*for(int posicion=0; posicion<8; posicion++){
+      //Programadas[i];
+    }*/
+//Serial.println("segundo nucleo");
 delay(200);
   } 
 vTaskDelay(10);
