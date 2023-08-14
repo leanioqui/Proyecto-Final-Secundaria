@@ -105,7 +105,7 @@ void dibujarRenglon(bool dosPuntos=false){
   img.pushSprite(13,60,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   if(dosPuntos){
     tft.setTextSize(6);
-    tft.setTextColor(TFT_RED);
+    tft.setTextColor(TFT_BLACK);
     tft.drawString(":",106,60);
   }
   img.deleteSprite();
@@ -268,12 +268,13 @@ void tecladoTiempo(DateTime actual){
        
     else boton[posicion].press(false);  
 
-    if(boton[posicion].justPressed() && digito<2 && posicion!=11){
+    if(boton[posicion].justReleased() && digito<2 && posicion!=11){
       boton[posicion].drawButton(true);
       tft.setTextSize(4);
       tft.setTextColor(TFT_RED);
       tft.drawString(letras[posicion],70 +(digito *27),65);
       strcat(horas,letras[posicion]);//esta funcion agrega el caracter al string enviado  strcat(destino,caracter)
+      Serial.println(horas);
       digito++;
     }
 
@@ -283,10 +284,11 @@ void tecladoTiempo(DateTime actual){
       tft.setTextColor(TFT_RED);
       tft.drawString(letras[posicion],70 +(digito *27),65);
       strcat(minutos,letras[posicion]);//esta funcion agrega el caracter al string enviado  strcat(destino,caracter)
+      Serial.println(minutos);
       digito++;
     }
 
-    if(boton[9].justPressed()){//si se apreto el CLEAR(boton 9) que se reinicie digito y se redibuje el Renglon 
+    if(boton[9].justReleased()){//si se apreto el CLEAR(boton 9) que se reinicie digito y se redibuje el Renglon 
       digito=0;
       strcpy(minutos,"");//reemplaza todo el string con un espacio
       strcpy(horas,"");
@@ -301,10 +303,12 @@ void tecladoTiempo(DateTime actual){
       //Serial.println(resultado);
       if(atoi(minutos)<60 /*&& *(int*)variable>0*/ || atoi(minutos)<=limitador && atoi(minutos)>0){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
         //*(int*)variable=atoi(minutos);//aca convierto el void pointer al tipo int y lo igualo a atoi que convierte en int los caracteres enviados
+        actual={2023,8,14,atoi(horas),atoi(minutos)};
+        Serial.println(String(actual.year())+"/"+String(actual.month())+"/"+String(actual.day())+"/"+String(actual.hour())+"/"+String(actual.minute()));
         apretoEnter=true;
       }
 
-      else{
+      /*else{
         tft.fillScreen(TFT_BLACK);
         tft.setTextColor(TFT_RED,TFT_BLACK);
         tft.setTextSize(4);
@@ -314,7 +318,7 @@ void tecladoTiempo(DateTime actual){
         tft.drawString(String(limitador),160,100);
         retrasoMillis(5000);
         goto start;//no hay que usarlo, ultimo recurso
-      }
+      }*/
     }
   }     
 }
