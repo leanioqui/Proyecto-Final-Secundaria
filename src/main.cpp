@@ -1,7 +1,4 @@
-
 // HOLA, SOY UN COMENT PARA PROBAR GIT 
-
-
 //#include "FS.h"
 #include <Arduino.h>
 #include "Imagenes.h"
