@@ -777,7 +777,7 @@ uint8_t menuConfiguracion(){
 
 void opcionesAgua(uint8_t *cantidad){
  TFT_eSPI_Button boton[4];
- char letras[4][10] = {"Vacio","150mL", "300mL","400mL"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
+ char letras[4][10] = {"Vacio","50mL", "100mL","150mL"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
