@@ -395,8 +395,7 @@ void tecladoNumerico(void *variable,int8_t caso){
 
     if(boton[9].justPressed()){//si se apreto el CLEAR(boton 9) que se reinicie digito y se redibuje el Renglon 
       digito=0;
-      strcpy(resultado," ");//reemplaza todo el string con un espacio
-      //int*variable=0;//a revisar
+      strcpy(resultado,"");//reemplaza todo el string con un espacio
       dibujarRenglon(false);
     }
        
@@ -509,8 +508,8 @@ uint8_t menuInicio(){
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
  tft.setTextColor(TFT_WHITE,TFT_BLACK);
- tft.drawString("Elija una opcion",25,39);
- botonAtras();//el boton para retroceder
+ tft.drawString("ELIJA UNA OPCION",25,30);
+ //botonAtras();//el boton para retroceder
  
  uint8_t cord_x=0, cord_y=80, ancho=240, alto=60;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  unsigned short int x=500,y=500,posicion,botonActual=Default;//x e y en 500 para no gatillar el atras
@@ -535,8 +534,7 @@ uint8_t menuInicio(){
        
         else boton[posicion].press(false);  
 
-        if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
-        
+        //if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
 
         switch(botonActual){
           case ALARMA:
@@ -880,11 +878,13 @@ void setup() {
     &Task_2,//punteron al objeto task
     0//no se
   );
+  Alarma[0].Intervalo=90;
 
 }
 
 void loop() {
 Serial.println("\t\t\tPRIMER CORE");
+Serial.println("intervalo:"+String(Alarma[0].Intervalo));
 /*if (a==96){
   dibujarCalendario();
   a++;
@@ -926,6 +926,7 @@ switch (MenuActual){
         break;
 
         case DURACION:
+        Serial.println("intervaloD:"+String(Alarma[0].Intervalo));
         tecladoNumerico(&Alarma[libre].DuracionDias,DURACION);
         Serial.println("DURACION:"+String(Alarma[libre].DuracionDias));
         Serial.println("INTEVALO:"+String(Alarma[libre].Intervalo));
@@ -934,6 +935,7 @@ switch (MenuActual){
 
         case INTERVALO:
         tecladoNumerico(&Alarma[libre].Intervalo,INTERVALO);
+        Serial.println("intervaloI:"+String(Alarma[0].Intervalo));
         Serial.println("DURACION:"+String(Alarma[libre].DuracionDias));
         Serial.println("INTEVALO:"+String(Alarma[libre].Intervalo));
         PantallaActual=Default;
