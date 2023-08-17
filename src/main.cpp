@@ -4,7 +4,7 @@
 #include "Imagenes.h"
 #include <SPI.h>
 #include <TFT_eSPI.h>     
-#include "RTClib.h"
+#include <RTClib.h>
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
 int a=96;
 #define Default 90
@@ -405,8 +405,7 @@ void tecladoNumerico(void *variable,int8_t caso){
     if(x<=40 && y<=25) apretoEnter=true;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
      
     if(boton[11].contains(x,y)){//si el se apreta el enter se rompe el for y sale del loop
-      //Serial.println(resultado);
-      if(atoi(resultado)<=limitador && *(int*)variable>0 || atoi(resultado)<=limitador && atoi(resultado)>0){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
+      if(atoi(resultado)<=limitador && *(int*)variable>0 && atoi(resultado)>0){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
         *(int*)variable=atoi(resultado);//aca convierto el void pointer al tipo int y lo igualo a atoi que convierte en int los caracteres enviados
         verificados[caso]=true;
         apretoEnter=true;
@@ -457,50 +456,42 @@ uint8_t configAlarma(){
     if(verificados[INTERVALO])dibujarTick(INTERVALO);  
   }
   //esta es la parte touch
-   for(posicion=0; posicion <=4; posicion++){
-       presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
-       if(posicion==4)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
-       ////Serial.println(posicion);
-        if(presionado && boton[posicion].contains(x,y)){
-          botonActual=posicion;
-          boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
-        }
-       
-        else boton[posicion].press(false);  
-
-       /* if(boton[posicion].justPressed()){//si se apreto el boton dibujar invertido
-          boton[posicion].drawButtonRectangular(true);
-         }
-       */
-        if(boton[posicion].justReleased() && posicion!=3) boton[posicion].drawButtonRectangular();//dibuja el boton normal despues de ser pulsado 
-
-
-        if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
-
-
-        if(boton[3].justPressed() && verificados[DURACION] && verificados[INTERVALO] && verificados[PASTILLA]) return CONFIRMADO;//debe ingresar todo para poder CONFIRMAR
-
-        switch(botonActual){
-
-
-          case DURACION:
-          boton[botonActual].drawButtonRectangular(true);
-          return DURACION;
-          break;
-
-          case INTERVALO:
-          boton[botonActual].drawButtonRectangular(true);
-          return INTERVALO;
-          break;
-
-          case PASTILLA:
-          boton[botonActual].drawButtonRectangular(true);
-          return PASTILLA;
-          break;
-
-        }
+  for(posicion=0; posicion <=4; posicion++){
+    presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
+    if(posicion==4)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
+    if(presionado && boton[posicion].contains(x,y)){
+      boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+      boton[posicion].drawButtonRectangular(true);
     }
-}    
+       
+    else boton[posicion].press(false);  
+
+    if(boton[posicion].justReleased() && posicion!=3) botonActual=posicion;//dibuja el boton normal despues de ser pulsado 
+
+    if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
+
+    if(boton[3].justReleased() && verificados[DURACION] && verificados[INTERVALO] && verificados[PASTILLA]) return CONFIRMADO;//debe ingresar todo para poder CONFIRMAR
+
+    switch(botonActual){
+
+      case DURACION:
+        boton[botonActual].drawButtonRectangular(true);
+        return DURACION;
+      break;
+
+      case INTERVALO:
+        boton[botonActual].drawButtonRectangular(true);
+        return INTERVALO;
+      break;
+
+      case PASTILLA:
+        boton[botonActual].drawButtonRectangular(true);
+        return PASTILLA;
+      break;
+
+    }
+  }
+}
 
 uint8_t menuInicio(){
  TFT_eSPI_Button boton[4];
@@ -733,45 +724,43 @@ uint8_t menuConfiguracion(){
 
   //esta es la parte touch
    for(posicion=0; posicion <=3 ; posicion++){
-       presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
-       if(posicion==3)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
-       ////Serial.println(posicion);
-        if(presionado && boton[posicion].contains(x,y)){
-          botonActual=posicion;
-          boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
-        }
+    presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
+    if(posicion==3)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
+    ////Serial.println(posicion);
+    if(presionado && boton[posicion].contains(x,y)){
+      boton[posicion].drawButtonRectangular(true);
+      boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+    }
        
-        else boton[posicion].press(false);  
+    else boton[posicion].press(false);
+ 
+    if(boton[posicion].justReleased())botonActual=posicion;
 
-        if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
+    if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
         
 
-        switch(botonActual){
-          case AGUA:
-          boton[botonActual].drawButtonRectangular(true);
-          //delay con timer2 para que la pantalla dibuje el boton
-          Serial.println("AGUA");
-          return AGUA;
-          break;
+    switch(botonActual){
+      case AGUA:
+        boton[botonActual].drawButtonRectangular(true);
+        //delay con timer2 para que la pantalla dibuje el boton
+        Serial.println("AGUA");
+        return AGUA;
+      break;
 
-          case CANCION:
-          boton[botonActual].drawButtonRectangular(true);
-          Serial.println("CANCION");
-          return CANCION;
-          break;
+      case CANCION:
+        boton[botonActual].drawButtonRectangular(true);
+        Serial.println("CANCION");
+        return CANCION;
+      break;
 
-          case TIMER:
-          boton[botonActual].drawButtonRectangular(true);
-          Serial.println("TIMER");
-          return TIMER;
-          break;
+      case TIMER:
+        boton[botonActual].drawButtonRectangular(true);
+        Serial.println("TIMER");
+        return TIMER;
+      break;
 
-          /*case CONFIGURACION:
-          boton[botonActual].drawButtonRectangular(true);
-          return CONFIGURACION;
-          break;*/
-        }
     }
+  }
 }
 
 void opcionesAgua(uint8_t *cantidad){
@@ -804,24 +793,32 @@ void opcionesAgua(uint8_t *cantidad){
     if(posicion==4)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     //Serial.println(posicion);
     if(presionado && boton[posicion].contains(x,y)){
+      boton[posicion].press(true);
       boton[posicion].drawButtonRectangular(true);
     }
+    else boton[posicion].press(false);
 
-    switch (posicion){
+  if(boton[posicion].justReleased()) botonActual=posicion;
+
+    switch (botonActual){
     
     case VACIO:
+      Serial.println("VAIO");
       *cantidad=0;
       yaEligio=true;
     case ml50:
+      Serial.println("50");
       *cantidad=50;
       yaEligio=true;
     break;
     
     case ml100:
+      Serial.println("100");
       *cantidad=100;
       yaEligio=true;    
     break;
     case ml150:
+      Serial.println("510");
       *cantidad=150;
       yaEligio=true;
     }
@@ -857,15 +854,13 @@ void opcionesMusica(uint8_t *cancion){
     if(posicion==4)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     //Serial.println(posicion);
     if(presionado && boton[posicion].contains(x,y)){
-      *cancion=posicion;
       boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
       boton[posicion].drawButtonRectangular(true);
-      yaEligio=true;
       Serial.println(cantidadAgua);
     }
     else boton[posicion].press(false);
     
-    //if(boton[posicion].justReleased()) boton[posicion].drawButton();dibuja el boton normal despues de ser pulsado (en esta funcion necesitamos que quede dibujado para marcar que esta pulsado por eso esta comentado)
+    if(boton[posicion].justReleased()){*cancion=posicion;yaEligio=true;}
 
     if(x<=40 && y<=25) yaEligio=true;//si se apretaron las coordenadas que contienen el boton de Atras se termina la funcion  
   }
@@ -974,7 +969,7 @@ switch (MenuActual){
         case CONFIRMADO:
         Serial.println("CONFIRMADO");
         Alarma[libre].Activa=true;
-        Alarma[libre].Proxima=rtc.now();//igualamos al timepo actual
+        Alarma[libre].Proxima=rtc.now()+TimeSpan(0,Alarma[libre].Intervalo,0,0);//igualamos al timepo actual sumandole 
         Serial.println(Alarma[libre].Proxima.day(),DEC);Serial.print(Alarma[libre].Proxima.hour(),DEC);Serial.print(Alarma[libre].Proxima.minute(),DEC);
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
         verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
