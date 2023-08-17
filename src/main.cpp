@@ -260,6 +260,7 @@ void tecladoTiempo(DateTime actual){
 
     }
   }
+ 
  //esta es la parte touch
   for(posicion=0; posicion <=12 && !apretoEnter; posicion++){
     presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
@@ -787,6 +788,7 @@ void opcionesAgua(uint8_t *cantidad){
  uint8_t cord_x=0, cord_y=80, ancho=240, alto=60;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  unsigned short int x=500,y=500,posicion,botonActual=Default;//x e y en 500 para no gatillar el atras
  boolean presionado=false, yaEligio=false;
+ enum{VACIO,ml50,ml100,ml150};
  
   for(posicion=0; posicion<4; posicion++){//estos for anidados dibujan el teclado
      
@@ -802,16 +804,27 @@ void opcionesAgua(uint8_t *cantidad){
     if(posicion==4)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     //Serial.println(posicion);
     if(presionado && boton[posicion].contains(x,y)){
-      *cantidad=posicion;
-      boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
       boton[posicion].drawButtonRectangular(true);
-      //->funcion que mande al buzzer la cancion para que vea si le gusta
-      yaEligio=true;
-      Serial.println(cantidadAgua);
     }
-    else boton[posicion].press(false);
+
+    switch (posicion){
     
-    //if(boton[posicion].justReleased()) boton[posicion].drawButton();dibuja el boton normal despues de ser pulsado (en esta funcion necesitamos que quede dibujado para marcar que esta pulsado por eso esta comentado)
+    case VACIO:
+      *cantidad=0;
+      yaEligio=true;
+    case ml50:
+      *cantidad=50;
+      yaEligio=true;
+    break;
+    
+    case ml100:
+      *cantidad=100;
+      yaEligio=true;    
+    break;
+    case ml150:
+      *cantidad=150;
+      yaEligio=true;
+    }
 
     if(x<=40 && y<=25) yaEligio=true;//si se apretaron las coordenadas que contienen el boton de Atras se termina la funcion  
   }
@@ -857,6 +870,13 @@ void opcionesMusica(uint8_t *cancion){
     if(x<=40 && y<=25) yaEligio=true;//si se apretaron las coordenadas que contienen el boton de Atras se termina la funcion  
   }
 } 
+
+void cantPastillas(uint8_t cantidad){
+  tft.fillScreen(TFT_BLACK);
+  tft.setTextColor(TFT_BLUE,TFT_BLACK);
+  tft.setTextSize(3);
+  tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,50);
+}
 
 void setup() {
   tft.init();
