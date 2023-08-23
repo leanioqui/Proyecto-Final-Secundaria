@@ -27,10 +27,11 @@ typedef struct {//definicion de la estructura para las alarmas
 
 typedef struct {//definicion de la estructura para las alarmas
   DateTime Hora;
-  int8_t Dias[7]={-1,-1,-1,-1,-1,-1,-1};
+  uint8_t Dias[7]={Default,Default,Default,Default,Default,Default,Default};
   uint8_t Pastilla;
   bool Activa=false;//cuando la alarma cumpla su ciclo se desactivara
 }ProgramadaVar;
+
 TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
@@ -166,7 +167,7 @@ delay(200);
 vTaskDelay(10);
 }
 
-void tecladoSemanal(int8_t *ptr){
+void tecladoSemanal(uint8_t *ptr){
  TFT_eSPI_Button boton[8];                                    
  char letras[8][6]={"D","L","M","X","J","V","S","ENTER"};//texto de los botones
  bool elegidos[7]={false,false,false,false,false,false,false};//Llevan registro de si esta o no activado cada boton individualmente
@@ -176,8 +177,8 @@ void tecladoSemanal(int8_t *ptr){
  tft.drawString("Seleccione los dias",5,40);
  uint8_t cord_x=10, cord_y=80, ancho_alto=65, separacion_x=10, separacion_y=10;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  unsigned short int x=500,y=500,posicion;
- int8_t lugarPuntero=0;
  boolean presionado=false, apretoEnter=false;
+
   for(int fila=0; fila<3; fila++){//estos for anidados dibujan el teclado
     for(int columna=0; columna<3; columna++){
      
@@ -197,22 +198,23 @@ void tecladoSemanal(int8_t *ptr){
   for(posicion=0; posicion <=8 && !apretoEnter; posicion++){
     presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
     if(posicion==8)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
-    if(presionado && boton[posicion].contains(x,y)) boton[posicion].press(true);
+    if(presionado && boton[posicion].contains(x,y)) {boton[posicion].press(true); boton[posicion].drawButton(true);}
     
     else boton[posicion].press(false);
     
-    if(boton[posicion].justReleased()){
-      elegidos[posicion]=!elegidos[posicion];
-      boton[posicion].drawButton(elegidos[posicion]);
-      *ptr=posicion;
-      Serial.println("CONTENIDO "+String(letras[*ptr]));
-      ptr[posicion];      
+    if(boton[posicion].justReleased() && posicion!=7){
+      elegidos[posicion]=!elegidos[posicion];//igualamos el estado al inverso del anterior estado
+      boton[posicion].drawButton(elegidos[posicion]);//dibujamos el boton segun el estado
+      *(ptr+posicion)=posicion;//igualamos el contenido del puntero en la posicion a la posicion
+      Serial.println("CONTENIDO "+String(letras[*(ptr+posicion)]));
+      Serial.println(Programadas[0].Dias[posicion]);
     }
 
-    /*if(presionado && boton[posicion].contains(x,y) && elegidos[posicion] && posicion!=7){
+    if(boton[posicion].justReleased() && elegidos[posicion]==false && posicion!=7){//si se apreto el boton y estamos en estado negativo significa que se deselecciono
       Serial.println("INVERSO");
-      boton[posicion].drawButton(elegidos[posicion]);
-    }*/
+      *(ptr+posicion)=Default;//igualamos a defaul porque deselecciono el boton
+      Serial.println(Programadas[0].Dias[posicion]);
+    }
 
     if(boton[7].justReleased()){//si el se apreta el enter se rompe el for y sale del loop
       apretoEnter=true;
@@ -222,19 +224,16 @@ void tecladoSemanal(int8_t *ptr){
 
 void tecladoTiempo(DateTime *actual){
  start:
- //DateTime *ptr=&actual;
  TFT_eSPI_Button boton[12];
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
  tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);
  tft.drawString("Seleccione la hora",13,39);
- //tft.setTextSize(6);
- //tft.drawString(":",103,60);
  dibujarRenglon(true);//mide 214x40px y esta en 13,60
  botonAtras();//mide 40x25px y esta en 0,0
  char letras[12][6] = {"1","2","3","4","5","6","7","8","9","CLR","0","ENTER"};//texto de los botones
- char horas[2]="",minutos[2]="";
+ char horas[4]="",minutos[4]="";
  int cord_x=13, cord_y=100, ancho=62, alto=45, separacion_x=13, separacion_y=20;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  unsigned short int x=500,y=500,posicion,digito=0,limitador;
  boolean presionado=false, apretoEnter=false;
@@ -264,28 +263,24 @@ void tecladoTiempo(DateTime *actual){
     presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
     if(posicion==12)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     ////Serial.println(posicion);
-    if(presionado && boton[posicion].contains(x,y)) boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+    if(presionado && boton[posicion].contains(x,y)){boton[posicion].press(true);boton[posicion].drawButton(true);}//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
        
-    else boton[posicion].press(false);  
+    else boton[posicion].press(false);
 
     if(boton[posicion].justReleased() && digito<2 && posicion!=11){
-      boton[posicion].drawButton(true);
       tft.setTextSize(4);
       tft.setTextColor(TFT_RED);
       tft.drawString(letras[posicion],70 +(digito *27),65);
       strcat(horas,letras[posicion]);//esta funcion agrega el caracter al string enviado  strcat(destino,caracter)
-      Serial.println("fucking"+ String (horas));
       digito++;
     }
 
     if(boton[posicion].justPressed() && digito>=2 && digito<4 && posicion!=11 && posicion!=9){
-      boton[posicion].drawButton(true);
       tft.setTextSize(4);
       tft.setTextColor(TFT_RED);
       tft.drawString(letras[posicion],70 +(digito *27),65);
       strcat(minutos,letras[posicion]);//esta funcion agrega el caracter al string enviado  strcat(destino,caracter)
       Serial.println(minutos);
-      //Serial.println("fucking"+ String (horas));
       digito++;
     }
 
@@ -303,7 +298,7 @@ void tecladoTiempo(DateTime *actual){
     if(boton[11].justReleased()){//si el se apreta el enter se rompe el for y sale del loop
       Serial.println("HORAS: "+String(horas));
       Serial.println("MINUTOS: "+String(minutos));
-      if(atoi(minutos)<60 && atoi(minutos)>0 && atoi(horas)>0 && atoi(horas)<=24){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
+      if(atoi(minutos)<60 && atoi(minutos)>=0 && atoi(horas)>0 && atoi(horas)<=24){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
         *actual={2023,8,14,atoi(horas),atoi(minutos)};
         Serial.println(String((*actual).year())+"/"+String((*actual).month())+"/"+String((*actual).day())+" "+String((*actual).hour())+":"+String((*actual).minute()));
         apretoEnter=true;
@@ -864,7 +859,25 @@ void opcionesMusica(uint8_t *cancion){
   }
 } 
 
-void cantPastillas(uint8_t cantidad){
+uint8_t confirmar(){
+  TFT_eSPI_Button boton;
+  uint16_t x=500,y=500;
+  bool presionado;
+  botonAtras();
+  tft.fillScreen(TFT_BLACK);
+  tft.setTextColor(TFT_BLUE,TFT_BLACK);
+  tft.setTextSize(3);
+  tft.drawString("Confirme la",0,50);tft.drawString("creacion de",0,80);tft.drawString("la alarma",0,110);
+  boton.initButtonUL(&tft,0,160,240,80,TFT_WHITE,TFT_RED,TFT_WHITE,"CONFIRMAR",4);
+  boton.drawButtonRectangular(false,true);
+  while (1){
+    if(tft.getTouch(&x,&y) && boton.contains(x,y)){boton.press(true);boton.drawButtonRectangular(true,true);}
+    else boton.press(false);
+    if(boton.justReleased())return 2;
+  }
+}
+
+void pantallaCantPastillas(uint8_t cantidad){
   tft.fillScreen(TFT_BLACK);
   tft.setTextColor(TFT_BLUE,TFT_BLACK);
   tft.setTextSize(3);
@@ -1006,12 +1019,17 @@ switch (MenuActual){
     break;
 
     case TECLADO_DIAS:
-    tecladoSemanal(Programadas[libre].Dias);
-    PantallaActual=TECLADO_HORA;
+      tecladoSemanal(Programadas[libre].Dias);
+      PantallaActual=TECLADO_HORA;
     break;
 
     case TECLADO_HORA:
-    tecladoTiempo(&Programadas[libre].Hora);
+      tecladoTiempo(&Programadas[libre].Hora);
+      PantallaActual=CONFIRMADO;
+    break;
+
+    case CONFIRMADO:
+      confirmar();
     break;
 
     case ATRAS:
