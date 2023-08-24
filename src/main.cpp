@@ -867,7 +867,7 @@ uint8_t confirmar(){
   tft.fillScreen(TFT_BLACK);
   tft.setTextColor(TFT_BLUE,TFT_BLACK);
   tft.setTextSize(3);
-  tft.drawString("Confirme la",0,50);tft.drawString("creacion de",0,80);tft.drawString("la alarma",0,110);
+  tft.drawString("Confirme la",20,50);tft.drawString("creacion de",20,80);tft.drawString("la alarma",20,110);
   boton.initButtonUL(&tft,0,160,240,80,TFT_WHITE,TFT_RED,TFT_WHITE,"CONFIRMAR",4);
   boton.drawButtonRectangular(false,true);
   while (1){
@@ -1033,8 +1033,8 @@ switch (MenuActual){
     break;
 
     case ATRAS:
-    PantallaActual=Default;
-    MenuActual=Default;
+      PantallaActual=Default;
+      MenuActual=Default;
     break;
   }  
   break;
