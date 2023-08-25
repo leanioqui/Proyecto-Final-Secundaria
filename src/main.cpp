@@ -160,7 +160,7 @@ void loop2 (void *parameter){
       }
     }
     for(int posicion=0; posicion<8; posicion++){
-      //Programadas[i];
+      //if(Programadas[i].)
     }
 delay(200);
   } 
@@ -904,8 +904,6 @@ void setup() {
     &Task_2,//punteron al objeto task
     0//no se
   );
-  Alarma[0].Intervalo=90;
-
 }
 
 void loop() {
@@ -1001,7 +999,7 @@ switch (MenuActual){
       tft.fillScreen(TFT_BLACK);
       tft.setTextSize(3);
       tft.setTextColor(TFT_RED,TFT_BLACK);
-      tft.drawString("LIMITE",90,30); tft.drawString("ALCANZADO",50,50);
+      tft.drawString("LIMITE(8)",90,30); tft.drawString("ALCANZADO",50,50);
       PantallaActual=ATRAS;//si intenta entrar al case va a ir a default y caer en config alarma, asi que la mandamos al case ATRAS para que no suceda nada
       MenuActual=Default;//en case de que no entre al case ATRAS ya seteamos menuactual a default
       retrasoMillis(5000);
@@ -1011,20 +1009,24 @@ switch (MenuActual){
     
     default:
       PantallaActual=TECLADO_PASTILLA;
+      estadoPrevio=Default;
     break;
     
     case TECLADO_PASTILLA:
       PantallaActual=selector1Pastilla(&Programadas[libre].Pastilla);
+      estadoPrevio=TECLADO_PASTILLA;
       PantallaActual=TECLADO_DIAS;
     break;
 
     case TECLADO_DIAS:
       tecladoSemanal(Programadas[libre].Dias);
+      estadoPrevio=TECLADO_PASTILLA;
       PantallaActual=TECLADO_HORA;
     break;
 
     case TECLADO_HORA:
       tecladoTiempo(&Programadas[libre].Hora);
+      estadoPrevio=TECLADO_DIAS;
       PantallaActual=CONFIRMADO;
     break;
 
