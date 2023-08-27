@@ -37,7 +37,7 @@ TaskHandle_t Task_2;
 RTC_DS3231 rtc;
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[8];
-uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default;
+uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,estadoPrevio;
 
 /*void touch_calibrate(){
  
@@ -167,7 +167,7 @@ delay(200);
 vTaskDelay(10);
 }
 
-void tecladoSemanal(uint8_t *ptr){
+uint8_t tecladoSemanal(uint8_t *ptr){
  TFT_eSPI_Button boton[8];                                    
  char letras[8][6]={"D","L","M","X","J","V","S","ENTER"};//texto de los botones
  bool elegidos[7]={false,false,false,false,false,false,false};//Llevan registro de si esta o no activado cada boton individualmente
@@ -210,19 +210,19 @@ void tecladoSemanal(uint8_t *ptr){
       Serial.println(Programadas[0].Dias[posicion]);
     }
 
+    if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
+
     if(boton[posicion].justReleased() && elegidos[posicion]==false && posicion!=7){//si se apreto el boton y estamos en estado negativo significa que se deselecciono
-      Serial.println("INVERSO");
       *(ptr+posicion)=Default;//igualamos a defaul porque deselecciono el boton
-      Serial.println(Programadas[0].Dias[posicion]);
     }
 
     if(boton[7].justReleased()){//si el se apreta el enter se rompe el for y sale del loop
-      apretoEnter=true;
+      return TECLADO_HORA;
     }
   }
 }
 
-void tecladoTiempo(DateTime *actual){
+uint8_t tecladoTiempo(DateTime *actual){
  start:
  TFT_eSPI_Button boton[12];
  tft.fillScreen(TFT_BLACK);//color del fondo
@@ -293,7 +293,7 @@ void tecladoTiempo(DateTime *actual){
        
     if(boton[posicion].justReleased()) boton[posicion].drawButton();//dibuja el boton normal despues de ser pulsado 
 
-    if(x<=40 && y<=25) apretoEnter=true;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
+    if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
      
     if(boton[11].justReleased()){//si el se apreta el enter se rompe el for y sale del loop
       Serial.println("HORAS: "+String(horas));
@@ -301,7 +301,7 @@ void tecladoTiempo(DateTime *actual){
       if(atoi(minutos)<60 && atoi(minutos)>=0 && atoi(horas)>0 && atoi(horas)<=24){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
         *actual={2023,8,14,atoi(horas),atoi(minutos)};
         Serial.println(String((*actual).year())+"/"+String((*actual).month())+"/"+String((*actual).day())+" "+String((*actual).hour())+":"+String((*actual).minute()));
-        apretoEnter=true;
+        return CONFIRMADO;
       }
 
       else{
@@ -599,7 +599,7 @@ uint8_t selector1Pastilla(uint8_t*ptr){
       *ptr=pastillaElegida;
       verificados[PASTILLA]=true;
       Serial.println(pastillaElegida);
-      return CONFIRMADO;
+      return TECLADO_DIAS;
     }
     /*else{
       tft.fillScreen(TFT_BLACK);
@@ -941,18 +941,12 @@ switch (MenuActual){
         break;
 
         case DURACION:
-        Serial.println("intervaloD:"+String(Alarma[0].Intervalo));
         tecladoNumerico(&Alarma[libre].DuracionDias,DURACION);
-        Serial.println("DURACION:"+String(Alarma[libre].DuracionDias));
-        Serial.println("INTEVALO:"+String(Alarma[libre].Intervalo));
         PantallaActual=Default;
         break;
 
         case INTERVALO:
         tecladoNumerico(&Alarma[libre].Intervalo,INTERVALO);
-        Serial.println("intervaloI:"+String(Alarma[0].Intervalo));
-        Serial.println("DURACION:"+String(Alarma[libre].DuracionDias));
-        Serial.println("INTEVALO:"+String(Alarma[libre].Intervalo));
         PantallaActual=Default;
         break;
 
@@ -987,7 +981,7 @@ switch (MenuActual){
   break;
 
   case PROGRAMADA:{
-    int8_t libre=Default,estadoPrevio;
+    int8_t libre=Default;
     for(int posicion=0; posicion<8; posicion++){
       if(!Programadas[posicion].Activa){
         libre=posicion;
@@ -1013,21 +1007,21 @@ switch (MenuActual){
     break;
     
     case TECLADO_PASTILLA:
-      PantallaActual=selector1Pastilla(&Programadas[libre].Pastilla);
-      estadoPrevio=TECLADO_PASTILLA;
+      estadoPrevio=Default;
       PantallaActual=TECLADO_DIAS;
+      PantallaActual=selector1Pastilla(&Programadas[libre].Pastilla);
     break;
 
     case TECLADO_DIAS:
-      tecladoSemanal(Programadas[libre].Dias);
       estadoPrevio=TECLADO_PASTILLA;
       PantallaActual=TECLADO_HORA;
+      PantallaActual=tecladoSemanal(Programadas[libre].Dias);
     break;
 
     case TECLADO_HORA:
-      tecladoTiempo(&Programadas[libre].Hora);
       estadoPrevio=TECLADO_DIAS;
       PantallaActual=CONFIRMADO;
+      PantallaActual=tecladoTiempo(&Programadas[libre].Hora);
     break;
 
     case CONFIRMADO:
@@ -1035,8 +1029,8 @@ switch (MenuActual){
     break;
 
     case ATRAS:
-      PantallaActual=Default;
-      MenuActual=Default;
+      PantallaActual=estadoPrevio;
+      if (estadoPrevio==Default) MenuActual=Default;   
     break;
   }  
   break;
