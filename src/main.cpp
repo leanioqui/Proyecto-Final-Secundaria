@@ -112,6 +112,27 @@ void dibujarRenglon(bool dosPuntos=false){
   
 }
 
+void dibujarON(bool estado){
+  if(estado){
+  TFT_eSprite img = TFT_eSprite(&tft);
+  img.setSwapBytes(true);
+  img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
+  img.createSprite(61,34);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
+  img.pushImage(0,0,61,34,ON);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
+  img.pushSprite(170,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.deleteSprite();
+  }
+  else{
+  TFT_eSprite img = TFT_eSprite(&tft);
+  img.setSwapBytes(true);
+  img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
+  img.createSprite(65,44);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
+  img.pushImage(0,0,65,44,OFF);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
+  img.pushSprite(170,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.deleteSprite();
+  }
+}
+
 void dibujarTick(int fila){
   TFT_eSprite img = TFT_eSprite(&tft);
 
@@ -883,6 +904,12 @@ void pantallaCantPastillas(uint8_t cantidad){
   tft.setTextSize(3);
   tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,50);
 }
+
+/*void infoALarma(Alarma info){
+  tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(2);
+  tft.drawString("ALARMA "+String(info->),0,30);
+  tft
+}*/
 
 void setup() {
   tft.init();
