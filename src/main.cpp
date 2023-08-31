@@ -112,14 +112,14 @@ void dibujarRenglon(bool dosPuntos=false){
   
 }
 
-void dibujarON(bool estado){
+void dibujarON_OFF(bool estado){
   if(estado){
   TFT_eSprite img = TFT_eSprite(&tft);
   img.setSwapBytes(true);
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(61,34);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,61,34,ON);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
-  img.pushSprite(170,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.pushSprite(170,20,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
   }
   else{
@@ -128,7 +128,7 @@ void dibujarON(bool estado){
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(65,44);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,65,44,OFF);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
-  img.pushSprite(170,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.pushSprite(170,20,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
   }
 }
@@ -817,7 +817,7 @@ void opcionesAgua(uint8_t *cantidad){
     switch (botonActual){
     
     case VACIO:
-      Serial.println("VAIO");
+      Serial.println("VACIO");
       *cantidad=0;
       yaEligio=true;
     case ml50:
@@ -832,7 +832,7 @@ void opcionesAgua(uint8_t *cantidad){
       yaEligio=true;    
     break;
     case ml150:
-      Serial.println("510");
+      Serial.println("150");
       *cantidad=150;
       yaEligio=true;
     }
@@ -886,7 +886,7 @@ uint8_t confirmar(){
   bool presionado;
   botonAtras();
   tft.fillScreen(TFT_BLACK);
-  tft.setTextColor(TFT_BLUE,TFT_BLACK);
+  tft.setTextColor(TFT_WHITE,TFT_BLACK);
   tft.setTextSize(3);
   tft.drawString("Confirme la",20,50);tft.drawString("creacion de",20,80);tft.drawString("la alarma",20,110);
   boton.initButtonUL(&tft,0,160,240,80,TFT_WHITE,TFT_RED,TFT_WHITE,"CONFIRMAR",4);
@@ -905,11 +905,78 @@ void pantallaCantPastillas(uint8_t cantidad){
   tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,50);
 }
 
-/*void infoALarma(Alarma info){
-  tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(2);
-  tft.drawString("ALARMA "+String(info->),0,30);
-  tft
-}*/
+void infoProgramada(ProgramadaVar *info,int numero){
+  uint8_t cord_x=0,cord_y=80,separacion_y=50,posicion;
+  char letras[4][20]={"INTERVALO:","DURACION:","PASTILLA:","DOSIS RESTANTES:"};
+  char dias[7][10]={"domingo","lunes","martes","miercoles","jueves","viernes","sabado"};
+  tft.fillScreen(TFT_BLACK);
+  dibujarON_OFF(info->Activa);
+  botonAtras();
+  tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(3);
+  tft.drawString("ALARMA "+String(numero),0,30);tft.setTextSize(2);
+  /*for (posicion=0; posicion<4; posicion++){
+    tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
+    switch (posicion)
+    {
+    case 0:
+      tft.drawString(String(info->Intervalo),120,cord_y+posicion*separacion_y);
+      break;
+    
+    case 1:
+      tft.drawString(String(info->DuracionDias),110,cord_y+posicion*separacion_y);
+      break;
+    
+    case 2:
+    tft.drawString(String(info->Pastilla),115,cord_y+posicion*separacion_y);
+      break;
+
+    case 3:
+      tft.drawString(String(info->CantidadPastillas),190,cord_y+posicion*separacion_y);
+      break;
+    }  
+  }
+  while (1)
+  {
+    /* code */
+  //}
+  
+}
+
+void infoALarma(AlarmaVar *info,int numero){
+  uint8_t cord_x=0,cord_y=80,separacion_y=50,posicion;
+  char letras[4][20]={"INTERVALO:","DURACION:","PASTILLA:","DOSIS RESTANTES:"};
+  tft.fillScreen(TFT_BLACK);
+  dibujarON_OFF(info->Activa);
+  botonAtras();
+  tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(3);
+  tft.drawString("ALARMA "+String(numero),0,30);tft.setTextSize(2);
+  for (posicion=0; posicion<4; posicion++){
+    tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
+    switch (posicion)
+    {
+    case 0:
+      tft.drawString(String(info->Intervalo),120,cord_y+posicion*separacion_y);
+      break;
+    
+    case 1:
+      tft.drawString(String(info->DuracionDias),110,cord_y+posicion*separacion_y);
+      break;
+    
+    case 2:
+    tft.drawString(String(info->Pastilla),115,cord_y+posicion*separacion_y);
+      break;
+
+    case 3:
+      tft.drawString(String(info->CantidadPastillas),190,cord_y+posicion*separacion_y);
+      break;
+    }  
+  }
+  while (1)
+  {
+    /* code */
+  }
+  
+}
 
 void setup() {
   tft.init();
@@ -1068,15 +1135,20 @@ switch (MenuActual){
     switch (PantallaActual){
   
     default:
-    PantallaActual=menuExistentes();
     PantallaActual=Default;
+    PantallaActual=menuExistentes();
     break;
 
     case ALARMA:
-    /* code */
+    infoALarma(&Alarma[0],0);
     break;
-    }
   
+
+    case PROGRAMADA:
+    infoProgramada(&Programadas[0],0);
+    break;
+  }
+
   break;
 
   case CONFIGURACION:
