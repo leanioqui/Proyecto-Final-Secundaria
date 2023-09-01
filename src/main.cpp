@@ -88,7 +88,6 @@ void botonAtras(){
 
   atras.setSwapBytes(true);
   atras.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
-//  flecha.fillSprite(TFT_TRANSPARENT);
   atras.createSprite(40,25);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   atras.pushImage(0,0,40,25,flecha);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   atras.pushSprite(0,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
@@ -117,8 +116,8 @@ void dibujarON_OFF(bool estado){
   TFT_eSprite img = TFT_eSprite(&tft);
   img.setSwapBytes(true);
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
-  img.createSprite(61,34);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
-  img.pushImage(0,0,61,34,ON);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
+  img.createSprite(55,29);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
+  img.pushImage(0,0,55,29,ON);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   img.pushSprite(170,20,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
   }
@@ -126,8 +125,8 @@ void dibujarON_OFF(bool estado){
   TFT_eSprite img = TFT_eSprite(&tft);
   img.setSwapBytes(true);
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
-  img.createSprite(65,44);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
-  img.pushImage(0,0,65,44,OFF);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
+  img.createSprite(55,29);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
+  img.pushImage(0,0,55,29,OFF);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   img.pushSprite(170,20,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
   }
@@ -655,15 +654,12 @@ uint8_t menuExistentes(){
   for(int fila=0; fila<2; fila++){//este for dibuja el menu
      posicion=fila;
      
-     boton[posicion].initButtonUL(&tft, cord_x, cord_y + fila * (alto),ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE,letras[posicion], 4);//esta funcion carga los botones desde las esquina superior izq
+     boton[posicion].initButtonUL(&tft, cord_x, cord_y + fila * (alto),ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE,letras[posicion], 3);//esta funcion carga los botones desde las esquina superior izq
      //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
        
        boton[posicion].drawButtonRectangular();//funcion personalizada que dibuja botones rectangulares, se le envia false para boton normal y true para invertido. 
                                                          //aparte se le manda el string que puede ser de mas de 9 caracteres el ultimo parametro es si dibuja el texto en el centro o desde la izq      
-        if(posicion==4){
-          boton[posicion].initButtonUL(&tft, 0, 250,240, 70,TFT_WHITE, TFT_RED, TFT_WHITE,letras[posicion], 3);//si es el boton de enter letra mas grande y color rojo.
-          boton[posicion].drawButtonRectangular(false,true);  // y el texto en el centro                          
-        }
+
   }
   //esta es la parte touch
    for(posicion=0; posicion <=2; posicion++){
@@ -671,18 +667,13 @@ uint8_t menuExistentes(){
        if(posicion==2)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
        ////Serial.println(posicion);
         if(presionado && boton[posicion].contains(x,y)){
-          botonActual=posicion;
           boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+          boton[posicion].drawButtonRectangular(true);
         }
        
         else boton[posicion].press(false);  
 
-
-       /* if(boton[posicion].justPressed()){//si se apreto el boton dibujar invertido
-          boton[posicion].drawButtonRectangular(true);
-         }
-       */
-        if(boton[posicion].justReleased()) boton[posicion].drawButtonRectangular();//dibuja el boton normal despues de ser pulsado 
+        if(boton[posicion].justReleased()){botonActual=posicion; boton[posicion].drawButtonRectangular();}//dibuja el boton normal despues de ser pulsado 
 
         if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
 
@@ -942,8 +933,11 @@ void infoProgramada(ProgramadaVar *info,int numero){
   
 }
 
-void infoALarma(AlarmaVar *info,int numero){
-  uint8_t cord_x=0,cord_y=80,separacion_y=50,posicion;
+uint8_t infoALarma(AlarmaVar *info,int numero){
+  uint8_t cord_x=0,cord_y=80,separacion_y=50,posicion,apreto=Default;
+  uint16_t x,y;bool presionado=false;
+  uint8_t cord_x_boton[3]={170,0,0},cord_y_boton[3]={20,0,190},ancho_boton[3]={65,40,240},alto_boton[3]={44,25,50};//el orden es switch(0),atras(1),editar(3)
+  TFT_eSPI_Button boton[3];
   char letras[4][20]={"INTERVALO:","DURACION:","PASTILLA:","DOSIS RESTANTES:"};
   tft.fillScreen(TFT_BLACK);
   dibujarON_OFF(info->Activa);
@@ -952,8 +946,7 @@ void infoALarma(AlarmaVar *info,int numero){
   tft.drawString("ALARMA "+String(numero),0,30);tft.setTextSize(2);
   for (posicion=0; posicion<4; posicion++){
     tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
-    switch (posicion)
-    {
+    switch (posicion){
     case 0:
       tft.drawString(String(info->Intervalo),120,cord_y+posicion*separacion_y);
       break;
@@ -971,11 +964,32 @@ void infoALarma(AlarmaVar *info,int numero){
       break;
     }  
   }
-  while (1)
-  {
-    /* code */
+  for (posicion=0; posicion<=2; posicion++){
+    boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
   }
-  
+  for (posicion=0; posicion<=3; posicion++){
+    if(posicion==3)posicion=0;
+    presionado=tft.getTouch(&x,&y);
+    if(presionado && boton[posicion].contains(x,y))boton[posicion].press(true);
+    else boton[posicion].press(false);
+    if(boton[posicion].justReleased())apreto=posicion;
+
+    switch (apreto){
+    case 0:
+      info->Activa=!info->Activa;
+      dibujarON_OFF(info->Activa);
+      apreto=Default;
+    break;
+
+    case 1:
+      return ATRAS;
+    break;
+
+    case 2:
+
+    break;
+    }
+  }  
 }
 
 void setup() {
@@ -1141,6 +1155,7 @@ switch (MenuActual){
 
     case ALARMA:
     infoALarma(&Alarma[0],0);
+    PantallaActual=Default;
     break;
   
 
