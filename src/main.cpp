@@ -7,27 +7,30 @@
 #include <RTClib.h>
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
 
+#define ATRAS 20
 #define Default 90
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
 enum{PASTILLA_1, PASTILLA_2, PASTILLA_3, PASTILLA_4};
-enum{DURACION,INTERVALO,PASTILLA,ATRAS,CONFIRMADO};
+enum{DURACION,INTERVALO,PASTILLA,CONFIRMADO};
 enum{CANCION,AGUA,TIMER};
 enum{CANCION_1, CANCION_2, CANCION_3, CANCION_4};
 enum{TECLADO_PASTILLA,TECLADO_DIAS,TECLADO_HORA};
+enum{ALARMA_1,ALARMA_2,ALARMA_3,ALARMA_4,BOTON_ATRAS};
+enum{PROGRAMADA_1,PROGRAMADA_2,PROGRAMADA_3,PROGRAMADA_4,PROGRAMADA_5,PROGRAMADA_6,BOTON_ATRAS2};
 
 typedef struct {//definicion de la estructura para las alarmas
   DateTime Proxima;
   uint8_t DuracionDias=0;
-  uint8_t Pastilla=0;
+  uint8_t Pastilla=Default;
   uint8_t Intervalo=0;
   uint8_t CantidadPastillas=0;//sera el resultado de la division de la cantidad de dias entre las horas del intervalo
   bool Activa=false;//cuando la alarma cumpla su ciclo se desactivara
 }AlarmaVar;
 
 typedef struct {//definicion de la estructura para las alarmas
-  DateTime Hora;
-  uint8_t Dias[7]={Default,Default,Default,Default,Default,Default,Default};
+  DateTime Hora={2023,9,2,17,50,0};
+  uint8_t Dias[7]={2,1,3 ,5,6,3,4};
   uint8_t Pastilla;
   bool Activa=false;//cuando la alarma cumpla su ciclo se desactivara
 }ProgramadaVar;
@@ -36,8 +39,8 @@ TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
 AlarmaVar Alarma[4];
-ProgramadaVar Programadas[8];
-uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,estadoPrevio;
+ProgramadaVar Programadas[6];
+uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
 
 /*void touch_calibrate(){
  
@@ -118,7 +121,7 @@ void dibujarON_OFF(bool estado){
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(55,29);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,55,29,ON);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
-  img.pushSprite(170,20,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.pushSprite(170,25,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
   }
   else{
@@ -127,7 +130,7 @@ void dibujarON_OFF(bool estado){
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(55,29);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,55,29,OFF);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
-  img.pushSprite(170,20,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
+  img.pushSprite(170,25,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
   }
 }
@@ -638,12 +641,12 @@ uint8_t selector1Pastilla(uint8_t*ptr){
 }
 
 uint8_t menuExistentes(){
- TFT_eSPI_Button boton[2];
+ TFT_eSPI_Button boton[3];
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
  tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);
- tft.drawString("SELECCIONE CUALES MODIFICAR",6,40);
+ tft.drawString("ELIJA QUE MODIFICAR",6,40);
  botonAtras();//mide 40x25px y esta en 0,0
  char letras[2][12] = {"ALARMAS","PROGRAMADAS"};//texto de los botones
  int cord_x=0, cord_y=70, ancho=240, alto=70;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
@@ -651,47 +654,43 @@ uint8_t menuExistentes(){
  boolean presionado=false,apretoEnter=false;
  
  //parte dibujo
-  for(int fila=0; fila<2; fila++){//este for dibuja el menu
+  for(int fila=0; fila<3; fila++){//este for dibuja el menu
      posicion=fila;
      
      boton[posicion].initButtonUL(&tft, cord_x, cord_y + fila * (alto),ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE,letras[posicion], 3);//esta funcion carga los botones desde las esquina superior izq
      //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
-       
-       boton[posicion].drawButtonRectangular();//funcion personalizada que dibuja botones rectangulares, se le envia false para boton normal y true para invertido. 
-                                                         //aparte se le manda el string que puede ser de mas de 9 caracteres el ultimo parametro es si dibuja el texto en el centro o desde la izq      
+    
 
+    if(posicion!=2) boton[posicion].drawButtonRectangular();//funcion personalizada que dibuja botones rectangulares, se le envia false para boton normal y true para invertido. 
+                                            //aparte se le manda el string que puede ser de mas de 9 caracteres el ultimo parametro es si dibuja el texto en el centro o desde la izq      
+    else boton[posicion].initButtonUL(&tft,0,0 ,40,25,TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"", 0);//boton de atras
   }
   //esta es la parte touch
-   for(posicion=0; posicion <=2; posicion++){
-       presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
-       if(posicion==2)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
-       ////Serial.println(posicion);
-        if(presionado && boton[posicion].contains(x,y)){
-          boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
-          boton[posicion].drawButtonRectangular(true);
-        }
+   for(posicion=0; posicion <=3; posicion++){
+    presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
+    if(posicion==3)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
+    if(presionado && boton[posicion].contains(x,y)){
+      boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+      //boton[posicion].drawButtonRectangular(true);
+    }
        
-        else boton[posicion].press(false);  
+    else boton[posicion].press(false);  
 
-        if(boton[posicion].justReleased()){botonActual=posicion; boton[posicion].drawButtonRectangular();}//dibuja el boton normal despues de ser pulsado 
-
-        if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
-
-        //if(boton[4].justPressed()) return CONFIRMADO;
+    if(boton[posicion].justReleased())botonActual=posicion;//dibuja el boton normal despues de ser pulsado 
      
-        switch(botonActual){
-          case ALARMA:
-          boton[botonActual].drawButtonRectangular(true);
-          //delay con timer2 para que la pantalla dibuje el boton
-          return ALARMA;
-          break;
+    switch(botonActual){
+      case ALARMA:
+        return ALARMA;
+      break;
 
-          case PROGRAMADA:
-          boton[botonActual].drawButtonRectangular(true);
-          return PROGRAMADA;
-          break;
-        }
-    }  
+      case PROGRAMADA:
+        return PROGRAMADA;
+      break;
+
+      case 2:
+      return ATRAS;
+    }
+  }  
 }
 
 void salvaPantalla(){
@@ -871,22 +870,13 @@ void opcionesMusica(uint8_t *cancion){
   }
 } 
 
-uint8_t confirmar(){
-  TFT_eSPI_Button boton;
-  uint16_t x=500,y=500;
-  bool presionado;
-  botonAtras();
+void confirmado(bool *activa){
   tft.fillScreen(TFT_BLACK);
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
   tft.setTextSize(3);
-  tft.drawString("Confirme la",20,50);tft.drawString("creacion de",20,80);tft.drawString("la alarma",20,110);
-  boton.initButtonUL(&tft,0,160,240,80,TFT_WHITE,TFT_RED,TFT_WHITE,"CONFIRMAR",4);
-  boton.drawButtonRectangular(false,true);
-  while (1){
-    if(tft.getTouch(&x,&y) && boton.contains(x,y)){boton.press(true);boton.drawButtonRectangular(true,true);}
-    else boton.press(false);
-    if(boton.justReleased())return 2;
-  }
+  tft.setCursor(0,50);
+  tft.print("Alarma Programable Creada con exito");
+  retrasoMillis(5000);
 }
 
 void pantallaCantPastillas(uint8_t cantidad){
@@ -896,40 +886,78 @@ void pantallaCantPastillas(uint8_t cantidad){
   tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,50);
 }
 
-void infoProgramada(ProgramadaVar *info,int numero){
-  uint8_t cord_x=0,cord_y=80,separacion_y=50,posicion;
-  char letras[4][20]={"INTERVALO:","DURACION:","PASTILLA:","DOSIS RESTANTES:"};
+uint8_t infoProgramada(ProgramadaVar *info,int numero){
+  uint8_t cord_x=0,cord_y=80,separacion_y=60,posicion,apreto=Default;
+  uint16_t x,y;
+  bool presionado=false;
+  uint8_t cord_x_boton[3]={170,0,0},cord_y_boton[3]={20,0,190},ancho_boton[3]={65,40,240},alto_boton[3]={44,25,50};//el orden es switch(0),atras(1),editar(3)
+  TFT_eSPI_Button boton[3];
+  char letras[3][20]={"HORA:","DIAS:","PASTILLA:"};
   char dias[7][10]={"domingo","lunes","martes","miercoles","jueves","viernes","sabado"};
   tft.fillScreen(TFT_BLACK);
   dibujarON_OFF(info->Activa);
   botonAtras();
   tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(3);
-  tft.drawString("ALARMA "+String(numero),0,30);tft.setTextSize(2);
-  /*for (posicion=0; posicion<4; posicion++){
-    tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
-    switch (posicion)
-    {
+  tft.drawString("PROGRAM "+String(numero),0,30);tft.setTextSize(2);
+  for (posicion=0; posicion<3; posicion++){
+    switch (posicion){
     case 0:
-      tft.drawString(String(info->Intervalo),120,cord_y+posicion*separacion_y);
+      tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
+      tft.drawString(String(info->Hora.hour())+":"+String(info->Hora.minute()),70,cord_y+posicion*separacion_y);
+      //tft.drawString(String(info->Hora.minute()),95,cord_y+posicion*separacion_y);
       break;
     
-    case 1:
-      tft.drawString(String(info->DuracionDias),110,cord_y+posicion*separacion_y);
+    case 1:{
+      uint8_t largoPrevio=0,largoActual=0;
+      largoPrevio=largoActual+45;
+      tft.drawString(letras[posicion],0,cord_y+separacion_y*posicion);
+      tft.setCursor(55,cord_y+separacion_y*posicion);      
+      for(int i=0; i<7;i++){
+        if(info->Dias[i]!=Default){
+          tft.print(String(dias[info->Dias[i]])+",");
+        }
+      }
       break;
-    
+    }
     case 2:
-    tft.drawString(String(info->Pastilla),115,cord_y+posicion*separacion_y);
+    tft.drawString(letras[posicion]+String(info->Pastilla+1),cord_x,cord_y+posicion*separacion_y);
+    //tft.drawString(String(info->Pastilla+1),115,cord_y+posicion*separacion_y);
       break;
 
-    case 3:
-      tft.drawString(String(info->CantidadPastillas),190,cord_y+posicion*separacion_y);
-      break;
     }  
   }
-  while (1)
-  {
-    /* code */
-  //}
+  for (posicion=0; posicion<=2; posicion++){
+    boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
+  }
+  /*if(info->Intervalo==0 || info->DuracionDias==0 || info->Pastilla==Default){
+    tft.fillScreen(TFT_BLACK);
+    tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
+    retrasoMillis(3000);
+    return ATRAS;
+  }*/
+  for (posicion=0; posicion<=3; posicion++){
+    if(posicion==3)posicion=0;
+    presionado=tft.getTouch(&x,&y);
+    if(presionado && boton[posicion].contains(x,y))boton[posicion].press(true);
+    else boton[posicion].press(false);
+    if(boton[posicion].justReleased())apreto=posicion;
+
+    switch (apreto){
+    case 0:
+      info->Activa=!info->Activa;
+      dibujarON_OFF(info->Activa);
+      apreto=Default;
+    break;
+
+    case 1:
+      return ATRAS;
+    break;
+
+    case 2:
+
+    break;
+    }
+  } 
   
 }
 
@@ -967,6 +995,12 @@ uint8_t infoALarma(AlarmaVar *info,int numero){
   for (posicion=0; posicion<=2; posicion++){
     boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
   }
+  if(info->Intervalo==0 || info->DuracionDias==0 || info->Pastilla==Default){
+    tft.fillScreen(TFT_BLACK);
+    tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
+    retrasoMillis(3000);
+    return ATRAS;
+  }
   for (posicion=0; posicion<=3; posicion++){
     if(posicion==3)posicion=0;
     presionado=tft.getTouch(&x,&y);
@@ -990,6 +1024,142 @@ uint8_t infoALarma(AlarmaVar *info,int numero){
     break;
     }
   }  
+}
+
+uint8_t listaAlarmas(){
+ TFT_eSPI_Button boton[5];
+ char letras[4][10] = {"Alarma 1","Alarma 2", "Alarma 3","Alarma 4"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
+ tft.fillScreen(TFT_BLACK);//color del fondo
+ //tft.setTextFont(1); sino se especifica usa la predeterminada
+ tft.setTextSize(2);
+ tft.setTextColor(TFT_WHITE,TFT_BLACK);
+ tft.drawString("Elija que alarma",0,40);tft.drawString("revisar",0,60);
+ botonAtras();//el boton para retroceder
+ uint8_t cord_x=0, cord_y=80, ancho=240, alto=60,presiono=Default;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
+ unsigned short int x=500,y=500,posicion,botonActual=Default;//x e y en 500 para no gatillar el atras
+ boolean presionado=false;
+ 
+  for(posicion=0; posicion<5; posicion++){//estos for anidados dibujan el teclado
+     
+    boton[posicion].initButtonUL(&tft, cord_x, cord_y + posicion * alto, ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE, letras[posicion], 3);//esta funcion dibuja los botones desde las esquina superior izq
+    //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
+    boton[posicion].drawButtonRectangular();//esta funcion dibuja el boton con los parametros dados por la funcion anterior
+    if(posicion==4){boton[posicion].initButtonUL(&tft, cord_x, 0 , 40, 25,TFT_TRANSPARENT, TFT_TRANSPARENT, TFT_TRANSPARENT,"", 0);}//boton de atras
+  }
+  for(posicion=0;posicion<4;posicion++){
+    if(Alarma[posicion].Activa) tft.fillCircle(210,110+60*posicion,10,TFT_GREEN);
+    else tft.fillCircle(210,110+60*posicion,10,TFT_RED);
+  } 
+
+  //esta es la parte touch
+  for(posicion=0; posicion <=5; posicion++){
+    presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
+    if(posicion==5)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
+    //Serial.println(posicion);
+    if(presionado && boton[posicion].contains(x,y)){
+      boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+      boton[posicion].drawButtonRectangular(true);
+    }
+    else boton[posicion].press(false);
+    
+    if(boton[posicion].justReleased())presiono=posicion;
+
+    switch (presiono){
+    
+    case ALARMA_1:
+      return ALARMA_1;
+      break;
+    
+    case ALARMA_2:
+      return ALARMA_2;
+      break;
+    
+    case ALARMA_3:
+     return ALARMA_3;
+     break;
+
+    case ALARMA_4:
+      return ALARMA_4;
+      break;
+    
+    case BOTON_ATRAS:
+      return ATRAS;
+      break;
+
+    }       
+  }
+}
+
+uint8_t listaProgramadas(){
+ TFT_eSPI_Button boton[7];
+ char letras[6][15] = {"Program 1","Program 2", "Program 3","Program 4","Program 5","Program 6"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
+ tft.fillScreen(TFT_BLACK);//color del fondo
+ tft.setTextSize(2);
+ tft.setTextColor(TFT_WHITE,TFT_BLACK);
+ tft.drawString("Elija que programadas",0,40);tft.drawString("revisar",0,60);
+ botonAtras();//el boton para retroceder
+ uint8_t cord_x=0, cord_y=80, ancho=240, alto=40,presiono=Default;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
+ unsigned short int x=500,y=500,posicion,botonActual=Default;//x e y en 500 para no gatillar el atras
+ boolean presionado=false;
+ 
+  for(posicion=0; posicion<7; posicion++){//estos for anidados dibujan el teclado
+     
+    if(posicion!=6){
+      boton[posicion].initButtonUL(&tft, cord_x, cord_y + posicion * alto, ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE, letras[posicion], 3);//esta funcion dibuja los botones desde las esquina superior izq
+      //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
+      boton[posicion].drawButtonRectangular();//esta funcion dibuja el boton con los parametros dados por la funcion anterior
+    }
+    else boton[posicion].initButtonUL(&tft, cord_x, 0 , 40, 25,TFT_TRANSPARENT, TFT_TRANSPARENT, TFT_TRANSPARENT,"", 0);//boton de atras
+  }
+  for(posicion=0;posicion<6;posicion++){
+    if(Programadas[posicion].Activa) tft.fillCircle(220,100+40*posicion,10,TFT_GREEN);
+    else tft.fillCircle(220,100+40*posicion,10,TFT_RED);
+  } 
+
+  //esta es la parte touch
+  for(posicion=0; posicion <=7; posicion++){
+    presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
+    if(posicion==7)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
+    if(presionado && boton[posicion].contains(x,y)){
+      boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
+      boton[posicion].drawButtonRectangular(true);
+    }
+    else boton[posicion].press(false);
+    
+    if(boton[posicion].justReleased())presiono=posicion;
+
+    switch (presiono){
+    
+    case PROGRAMADA_1:
+      return PROGRAMADA_1;
+      break;
+    
+    case PROGRAMADA_2:
+      return PROGRAMADA_2;
+      break;
+    
+    case PROGRAMADA_3:
+     return PROGRAMADA_3;
+     break;
+
+    case PROGRAMADA_4:
+      return PROGRAMADA_4;
+      break;
+
+    case PROGRAMADA_5:
+      return PROGRAMADA_5;
+      break;
+    
+    case PROGRAMADA_6:
+      return PROGRAMADA_6;
+      break;
+    
+    case BOTON_ATRAS2:
+      return ATRAS;
+      break;
+
+    }       
+  }
 }
 
 void setup() {
@@ -1018,10 +1188,9 @@ void loop() {
 switch (MenuActual){
   default:
   MenuActual=menuInicio();
-  //Serial.println(MenuActual);
   break;
   
-  case ALARMA:{//tiene que tener esta llave porque cuando declaras variables dentro de un case gay que usar llaves para determinar su alcance
+  case ALARMA:{//tiene que tener esta llave porque cuando declaras variables dentro de un case hay que usar llaves para determinar su alcance
     int8_t libre=Default;
     for(int posicion=0; posicion<4; posicion++){
       if(!Alarma[posicion].Activa){
@@ -1066,10 +1235,10 @@ switch (MenuActual){
         case ATRAS://si el caso es atras reseteamos todos los parametros de la alarma
         Alarma[libre].DuracionDias=0;
         Alarma[libre].Intervalo=0;
-        Alarma[libre].Pastilla=0;
-        verificados[PASTILLA]=true;
-        verificados[INTERVALO]=true;
-        verificados[DURACION]=true;
+        Alarma[libre].Pastilla=Default;
+        verificados[PASTILLA]=false;
+        verificados[INTERVALO]=false;
+        verificados[DURACION]=false;
         PantallaActual=Default;
         MenuActual=Default;
         break;
@@ -1090,7 +1259,7 @@ switch (MenuActual){
 
   case PROGRAMADA:{
     int8_t libre=Default;
-    for(int posicion=0; posicion<8; posicion++){
+    for(int posicion=0; posicion<6; posicion++){
       if(!Programadas[posicion].Activa){
         libre=posicion;
         posicion=Default;//esta linea o el break rompen el for
@@ -1101,7 +1270,7 @@ switch (MenuActual){
       tft.fillScreen(TFT_BLACK);
       tft.setTextSize(3);
       tft.setTextColor(TFT_RED,TFT_BLACK);
-      tft.drawString("LIMITE(8)",90,30); tft.drawString("ALCANZADO",50,50);
+      tft.drawString("LIMITE(6)",90,30); tft.drawString("ALCANZADO",50,50);
       PantallaActual=ATRAS;//si intenta entrar al case va a ir a default y caer en config alarma, asi que la mandamos al case ATRAS para que no suceda nada
       MenuActual=Default;//en case de que no entre al case ATRAS ya seteamos menuactual a default
       retrasoMillis(5000);
@@ -1133,7 +1302,9 @@ switch (MenuActual){
     break;
 
     case CONFIRMADO:
-      confirmar();
+      confirmado(&Programadas[libre].Activa);
+      PantallaActual=Default;
+      MenuActual=Default;
     break;
 
     case ATRAS:
@@ -1154,13 +1325,69 @@ switch (MenuActual){
     break;
 
     case ALARMA:
-    infoALarma(&Alarma[0],0);
-    PantallaActual=Default;
+    subMenu=listaAlarmas();
+    switch (subMenu){
+    case ALARMA_1:
+      infoALarma(&Alarma[subMenu],(subMenu+1));
+      break;
+    
+    case ALARMA_2:
+      infoALarma(&Alarma[subMenu],(subMenu+1));
+      break;
+
+    case ALARMA_3:
+      infoALarma(&Alarma[subMenu],(subMenu+1));
+      break;
+
+    case ALARMA_4:
+      infoALarma(&Alarma[subMenu],(subMenu+1));
+      break;
+    
+    case ATRAS:
+      subMenu=Default;
+      PantallaActual=Default;
+      break;            
+    }
     break;
   
 
     case PROGRAMADA:
-    infoProgramada(&Programadas[0],0);
+    subMenu=listaProgramadas();
+    switch (subMenu){
+    case PROGRAMADA_1:
+      infoProgramada(&Programadas[subMenu],(subMenu+1));
+      break;
+    
+    case PROGRAMADA_2:
+      infoProgramada(&Programadas[subMenu],(subMenu+1));
+      break;
+
+    case PROGRAMADA_3:
+      infoProgramada(&Programadas[subMenu],(subMenu+1));
+      break;
+
+    case PROGRAMADA_4:
+      infoProgramada(&Programadas[subMenu],(subMenu+1));
+      break;
+    
+    case PROGRAMADA_5:
+      infoProgramada(&Programadas[subMenu],(subMenu+1));
+      break;
+
+    case PROGRAMADA_6:
+      infoProgramada(&Programadas[subMenu],(subMenu+1));
+      break;
+
+    case ATRAS:
+      subMenu=Default;
+      PantallaActual=Default;
+      break;            
+    }
+    break;
+
+    case ATRAS: 
+      MenuActual=Default;
+      PantallaActual=Default;
     break;
   }
 
