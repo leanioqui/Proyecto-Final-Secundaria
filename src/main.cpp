@@ -29,9 +29,9 @@ typedef struct {//definicion de la estructura para las alarmas
 }AlarmaVar;
 
 typedef struct {//definicion de la estructura para las alarmas
-  DateTime Hora={2023,9,2,17,50,0};
-  uint8_t Dias[7]={2,1,3 ,5,6,3,4};
-  uint8_t Pastilla;
+  DateTime Hora;
+  uint8_t Dias[7]={Default,Default,Default,Default,Default,Default,Default};
+  uint8_t Pastilla=Default;
   bool Activa=false;//cuando la alarma cumpla su ciclo se desactivara
 }ProgramadaVar;
 
@@ -168,7 +168,8 @@ void retrasoMillis(unsigned long tiempo) {
 
 void loop2 (void *parameter){
   while (1){
-    for(int posicion=0; posicion<4; posicion++){
+    DateTime ahora=rtc.now();
+    for(uint8_t posicion=0; posicion<4; posicion++){
       if(Alarma[posicion].CantidadPastillas==0){
         Alarma[posicion].Activa==false;
       }
@@ -182,8 +183,12 @@ void loop2 (void *parameter){
         Alarma[posicion].CantidadPastillas--;
       }
     }
-    for(int posicion=0; posicion<8; posicion++){
-      //if(Programadas[i].)
+    for(uint8_t posicion=0; posicion<8; posicion++){
+      for(uint8_t dia=0; dia<7; dia++){
+        if(Programadas[posicion].Hora==rtc.now() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
+        Serial.println("RANG RANG");
+        }
+      }
     }
 delay(200);
   } 
@@ -200,7 +205,7 @@ uint8_t tecladoSemanal(uint8_t *ptr){
  tft.drawString("Seleccione los dias",5,40);
  uint8_t cord_x=10, cord_y=80, ancho_alto=65, separacion_x=10, separacion_y=10;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
  unsigned short int x=500,y=500,posicion;
- boolean presionado=false, apretoEnter=false;
+ boolean presionado=false, selecciono1=false;
 
   for(int fila=0; fila<3; fila++){//estos for anidados dibujan el teclado
     for(int columna=0; columna<3; columna++){
@@ -218,7 +223,7 @@ uint8_t tecladoSemanal(uint8_t *ptr){
      }
   }
   
-  for(posicion=0; posicion <=8 && !apretoEnter; posicion++){
+  for(posicion=0; posicion <=8; posicion++){
     presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
     if(posicion==8)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     if(presionado && boton[posicion].contains(x,y)) {boton[posicion].press(true); boton[posicion].drawButton(true);}
@@ -229,8 +234,7 @@ uint8_t tecladoSemanal(uint8_t *ptr){
       elegidos[posicion]=!elegidos[posicion];//igualamos el estado al inverso del anterior estado
       boton[posicion].drawButton(elegidos[posicion]);//dibujamos el boton segun el estado
       *(ptr+posicion)=posicion;//igualamos el contenido del puntero en la posicion a la posicion
-      Serial.println("CONTENIDO "+String(letras[*(ptr+posicion)]));
-      Serial.println(Programadas[0].Dias[posicion]);
+      selecciono1=true;
     }
 
     if(x<=40 && y<=25) return ATRAS;//si se apretaron las coordenadas que contienen el boton de Atras se rompe el for
@@ -239,14 +243,15 @@ uint8_t tecladoSemanal(uint8_t *ptr){
       *(ptr+posicion)=Default;//igualamos a defaul porque deselecciono el boton
     }
 
-    if(boton[7].justReleased()){//si el se apreta el enter se rompe el for y sale del loop
-      return TECLADO_HORA;
+    if(boton[7].justReleased() && selecciono1){//si el se apreta el enter se rompe el for y sale del loop
+      return TECLADO_HORA;//retorno el siguiente estado del switch
     }
   }
 }
 
 uint8_t tecladoTiempo(DateTime *actual){
  start:
+ DateTime ahora = rtc.now();
  TFT_eSPI_Button boton[12];
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
@@ -322,7 +327,7 @@ uint8_t tecladoTiempo(DateTime *actual){
       Serial.println("HORAS: "+String(horas));
       Serial.println("MINUTOS: "+String(minutos));
       if(atoi(minutos)<60 && atoi(minutos)>=0 && atoi(horas)>0 && atoi(horas)<=24){//tiene que ingresar un numero(*(int*)variable>0) y que ese numero sea >0 y < al limite
-        *actual={2023,8,14,atoi(horas),atoi(minutos)};
+        *actual={ahora.year(),ahora.month(),ahora.day(),atoi(horas),atoi(minutos)};
         Serial.println(String((*actual).year())+"/"+String((*actual).month())+"/"+String((*actual).day())+" "+String((*actual).hour())+":"+String((*actual).minute()));
         return CONFIRMADO;
       }
@@ -875,6 +880,7 @@ void confirmado(bool *activa){
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
   tft.setTextSize(3);
   tft.setCursor(0,50);
+  *activa=true;
   tft.print("Alarma Programable Creada con exito");
   retrasoMillis(5000);
 }
@@ -902,16 +908,17 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
   for (posicion=0; posicion<3; posicion++){
     switch (posicion){
     case 0:
-      tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
-      tft.drawString(String(info->Hora.hour())+":"+String(info->Hora.minute()),70,cord_y+posicion*separacion_y);
-      //tft.drawString(String(info->Hora.minute()),95,cord_y+posicion*separacion_y);
+      tft.setCursor(cord_x,cord_y+posicion*separacion_y);
+      tft.print(letras[posicion]);
+      tft.print(String(info->Hora.hour())+":"+String(info->Hora.minute()));
+      if(info->Hora.minute()==0)tft.print("0");     
       break;
     
     case 1:{
       uint8_t largoPrevio=0,largoActual=0;
       largoPrevio=largoActual+45;
       tft.drawString(letras[posicion],0,cord_y+separacion_y*posicion);
-      tft.setCursor(55,cord_y+separacion_y*posicion);      
+      tft.setCursor(58,cord_y+separacion_y*posicion);      
       for(int i=0; i<7;i++){
         if(info->Dias[i]!=Default){
           tft.print(String(dias[info->Dias[i]])+",");
@@ -921,7 +928,6 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
     }
     case 2:
     tft.drawString(letras[posicion]+String(info->Pastilla+1),cord_x,cord_y+posicion*separacion_y);
-    //tft.drawString(String(info->Pastilla+1),115,cord_y+posicion*separacion_y);
       break;
 
     }  
@@ -929,12 +935,12 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
   for (posicion=0; posicion<=2; posicion++){
     boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
   }
-  /*if(info->Intervalo==0 || info->DuracionDias==0 || info->Pastilla==Default){
+  if(info->Pastilla==Default || info->Dias[0]==Default && info->Dias[1]==Default && info->Dias[2]==Default && info->Dias[3]==Default && info->Dias[4]==Default && info->Dias[5]==Default && info->Dias[6]==Default){//si la pastilla es defaul o el primer dia la alarma no fue configurada
     tft.fillScreen(TFT_BLACK);
     tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
     retrasoMillis(3000);
     return ATRAS;
-  }*/
+  }
   for (posicion=0; posicion<=3; posicion++){
     if(posicion==3)posicion=0;
     presionado=tft.getTouch(&x,&y);
