@@ -6,6 +6,7 @@
 #include <TFT_eSPI.h>     
 #include <RTClib.h>
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
+#include <Preferences.h>
 
 #define ATRAS 20
 #define Default 90
@@ -35,6 +36,7 @@ typedef struct {//definicion de la estructura para las alarmas
   bool Activa=false;//cuando la alarma cumpla su ciclo se desactivara
 }ProgramadaVar;
 
+Preferences memoria;
 TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
@@ -1172,6 +1174,7 @@ void setup() {
   tft.init();
   Serial.begin(9600);
   rtc.begin();
+  memoria.begin("test",false);
   //rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));//
   // Set the rotation before we calibrate
   tft.setRotation(2);//la parte de los pines es la de arriva
@@ -1191,6 +1194,7 @@ void setup() {
 }
 
 void loop() {
+memoria.getUInt("test",0);
 switch (MenuActual){
   default:
   MenuActual=menuInicio();
@@ -1256,6 +1260,8 @@ switch (MenuActual){
         Serial.println(Alarma[libre].Proxima.day(),DEC);Serial.print(Alarma[libre].Proxima.hour(),DEC);Serial.print(Alarma[libre].Proxima.minute(),DEC);
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
         verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
+        memoria.putUInt("Cantidad",Alarma[libre].CantidadPastillas);
+        memoria.end();
         PantallaActual=Default;
         MenuActual=Default;
         break;
