@@ -6,7 +6,7 @@
 #include <TFT_eSPI.h>     
 #include <RTClib.h>
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
-#include <Preferences.h>
+#include <Preferences.h>//libreria que viene con el esp para escribir en la flash
 
 #define ATRAS 20
 #define Default 90
@@ -36,7 +36,9 @@ typedef struct {//definicion de la estructura para las alarmas
   bool Activa=false;//cuando la alarma cumpla su ciclo se desactivara
 }ProgramadaVar;
 
-Preferences memoria;
+Preferences memoriaAlarma,memoriaProgramadas;//clase que permite acceder a la memoria nvs
+char namespacesAlarmas [4][9]={"ALARMA 1","ALARMA 2","ALARMA 3","ALARMA 4"};
+char namespacesProgramadas [6][13]={"PROGRAMADA 1","PROGRAMADA 2","PROGRAMADA 3","PROGRAMADA 4","PROGRAMADA 5","PROGRAMADA 6"};
 TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
@@ -1174,9 +1176,7 @@ void setup() {
   tft.init();
   Serial.begin(9600);
   rtc.begin();
-  memoria.begin("test",false);
   //rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));//
-  // Set the rotation before we calibrate
   tft.setRotation(2);//la parte de los pines es la de arriva
   //touch_calibrate();
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
@@ -1194,7 +1194,7 @@ void setup() {
 }
 
 void loop() {
-memoria.getUInt("test",0);
+memoriaAlarma.getUChar("Cantidad",0);
 switch (MenuActual){
   default:
   MenuActual=menuInicio();
@@ -1260,8 +1260,13 @@ switch (MenuActual){
         Serial.println(Alarma[libre].Proxima.day(),DEC);Serial.print(Alarma[libre].Proxima.hour(),DEC);Serial.print(Alarma[libre].Proxima.minute(),DEC);
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
         verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
-        memoria.putUInt("Cantidad",Alarma[libre].CantidadPastillas);
-        memoria.end();
+        memoriaAlarma.begin(namespacesAlarmas[libre],false);
+        memoriaAlarma.putUChar("cantidad",Alarma[libre].CantidadPastillas);
+        memoriaAlarma.putUChar("intervalo",Alarma[libre].Intervalo);
+        memoriaAlarma.putUChar("duracion",Alarma[libre].DuracionDias);
+        memoriaAlarma.putUChar("pastilla",Alarma[libre].Pastilla);
+        memoriaAlarma.putBool("activa",Alarma[libre].Activa);
+        memoriaAlarma.end();
         PantallaActual=Default;
         MenuActual=Default;
         break;
