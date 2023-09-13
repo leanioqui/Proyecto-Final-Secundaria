@@ -37,8 +37,8 @@ typedef struct {//definicion de la estructura para las alarmas
 }ProgramadaVar;
 
 Preferences memoriaAlarma,memoriaProgramadas;//clase que permite acceder a la memoria nvs
-char namespacesAlarmas [4][9]={"ALARMA 1","ALARMA 2","ALARMA 3","ALARMA 4"};
-char namespacesProgramadas [6][13]={"PROGRAMADA 1","PROGRAMADA 2","PROGRAMADA 3","PROGRAMADA 4","PROGRAMADA 5","PROGRAMADA 6"};
+char namespacesAlarmas [4][9]={"ALARMA_1","ALARMA_2","ALARMA_3","ALARMA_4"};
+char namespacesProgramadas [6][13]={"PROGRAMADA_1","PROGRAMADA_2","PROGRAMADA_3","PROGRAMADA_4","PROGRAMADA_5","PROGRAMADA_6"};
 TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
@@ -119,23 +119,25 @@ void dibujarRenglon(bool dosPuntos=false){
 }
 
 void dibujarON_OFF(bool estado){
-  if(estado){
   TFT_eSprite img = TFT_eSprite(&tft);
+  switch(estado){
+  case 1: 
   img.setSwapBytes(true);
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(55,29);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,55,29,ON);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   img.pushSprite(170,25,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
-  }
-  else{
-  TFT_eSprite img = TFT_eSprite(&tft);
+  break;
+
+  case 0:
   img.setSwapBytes(true);
   img.setColorDepth(8);//cantidad de color que va a tener(8 bits vamos a usar nosotros y nos funciona bien)
   img.createSprite(55,29);//creamos el sprite en memoria especificandole su tamaño(tiene que ser minimo el mismo tamaño que la imagen, sino no la mostrara entera)
   img.pushImage(0,0,55,29,OFF);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   img.pushSprite(170,25,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
+  break;
   }
 }
 
@@ -174,8 +176,11 @@ void loop2 (void *parameter){
   while (1){
     DateTime ahora=rtc.now();
     for(uint8_t posicion=0; posicion<4; posicion++){
+      memoriaAlarma.begin(namespacesAlarmas[posicion],false);
+      
       if(Alarma[posicion].CantidadPastillas==0){
-        Alarma[posicion].Activa==false;
+        Alarma[posicion].Activa=false;
+        memoriaAlarma.putBool("activa",false);//si se llega a 0 pastillas por dispensar se desactiva automaticamente la alarma
       }
       
       if(Alarma[posicion].Proxima==rtc.now() && Alarma[posicion].Activa){
@@ -185,11 +190,15 @@ void loop2 (void *parameter){
         Serial.println("RING RING");
         Alarma[posicion].Proxima = Alarma[posicion].Proxima + TimeSpan(0,Alarma[posicion].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
         Alarma[posicion].CantidadPastillas--;
+        memoriaAlarma.putUChar("cantidad",Alarma[posicion].CantidadPastillas);
+        memoriaAlarma.putUChar("hora",Alarma[posicion].Proxima.hour());
+        memoriaAlarma.putUChar("minuto",Alarma[posicion].Proxima.minute());
       }
+      memoriaAlarma.end();
     }
-    for(uint8_t posicion=0; posicion<8; posicion++){
+    for(uint8_t posicion=0; posicion<6; posicion++){
       for(uint8_t dia=0; dia<7; dia++){
-        if(Programadas[posicion].Hora==rtc.now() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
+        if(Programadas[posicion].Hora.hour()==ahora.hour() && Programadas[posicion].Hora.minute()==ahora.minute() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
         Serial.println("RANG RANG");
         }
       }
@@ -680,10 +689,9 @@ uint8_t menuExistentes(){
     if(posicion==3)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     if(presionado && boton[posicion].contains(x,y)){
       boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
-      //boton[posicion].drawButtonRectangular(true);
     }
        
-    else boton[posicion].press(false);  
+    else boton[posicion].press(false);
 
     if(boton[posicion].justReleased())botonActual=posicion;//dibuja el boton normal despues de ser pulsado 
      
@@ -905,6 +913,12 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
   char letras[3][20]={"HORA:","DIAS:","PASTILLA:"};
   char dias[7][10]={"domingo","lunes","martes","miercoles","jueves","viernes","sabado"};
   tft.fillScreen(TFT_BLACK);
+  if(info->Pastilla==Default || info->Dias[0]==Default && info->Dias[1]==Default && info->Dias[2]==Default && info->Dias[3]==Default && info->Dias[4]==Default && info->Dias[5]==Default && info->Dias[6]==Default){//si la pastilla es defaul o el primer dia la alarma no fue configurada
+    tft.fillScreen(TFT_BLACK);tft.setTextSize(2);tft.setTextColor(TFT_WHITE,TFT_BLACK);
+    tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
+    retrasoMillis(3000);
+    return ATRAS;
+  }
   dibujarON_OFF(info->Activa);
   botonAtras();
   tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(3);
@@ -939,12 +953,6 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
   for (posicion=0; posicion<=2; posicion++){
     boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
   }
-  if(info->Pastilla==Default || info->Dias[0]==Default && info->Dias[1]==Default && info->Dias[2]==Default && info->Dias[3]==Default && info->Dias[4]==Default && info->Dias[5]==Default && info->Dias[6]==Default){//si la pastilla es defaul o el primer dia la alarma no fue configurada
-    tft.fillScreen(TFT_BLACK);
-    tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
-    retrasoMillis(3000);
-    return ATRAS;
-  }
   for (posicion=0; posicion<=3; posicion++){
     if(posicion==3)posicion=0;
     presionado=tft.getTouch(&x,&y);
@@ -972,12 +980,19 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
 }
 
 uint8_t infoALarma(AlarmaVar *info,int numero){
+  start:
   uint8_t cord_x=0,cord_y=80,separacion_y=50,posicion,apreto=Default;
   uint16_t x,y;bool presionado=false;
-  uint8_t cord_x_boton[3]={170,0,0},cord_y_boton[3]={20,0,190},ancho_boton[3]={65,40,240},alto_boton[3]={44,25,50};//el orden es switch(0),atras(1),editar(3)
-  TFT_eSPI_Button boton[3];
+  uint8_t cord_x_boton[4]={170,0,0,120},cord_y_boton[4]={20,0,250,250},ancho_boton[4]={65,40,120,120},alto_boton[4]={44,25,70,70};//el orden es switch(0),atras(1),reiniciar(2),eliminar(3)
+  TFT_eSPI_Button boton[4];
   char letras[4][20]={"INTERVALO:","DURACION:","PASTILLA:","DOSIS RESTANTES:"};
   tft.fillScreen(TFT_BLACK);
+  if(info->Intervalo==0 || info->DuracionDias==0 || info->Pastilla==Default){
+    tft.fillScreen(TFT_BLACK);tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(2);
+    tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
+    retrasoMillis(3000);
+    return ATRAS;
+  }
   dibujarON_OFF(info->Activa);
   botonAtras();
   tft.setTextColor(TFT_WHITE,TFT_BLACK);tft.setTextSize(3);
@@ -986,51 +1001,87 @@ uint8_t infoALarma(AlarmaVar *info,int numero){
     tft.drawString(letras[posicion],cord_x,cord_y+posicion*separacion_y);
     switch (posicion){
     case 0:
-      tft.drawString(String(info->Intervalo),120,cord_y+posicion*separacion_y);
+      tft.setCursor(0,cord_y+posicion*separacion_y);
+      tft.print(letras[posicion]+String(info->Intervalo)+" horas");
+      //tft.drawString(String(info->Intervalo),120,cord_y+posicion*separacion_y);
       break;
     
     case 1:
-      tft.drawString(String(info->DuracionDias),110,cord_y+posicion*separacion_y);
+      tft.setCursor(0,cord_y+posicion*separacion_y);
+      tft.print(letras[posicion]+String(info->DuracionDias)+" dias");
+      //tft.drawString(String(info->DuracionDias),110,cord_y+posicion*separacion_y);
       break;
     
     case 2:
-    tft.drawString(String(info->Pastilla),115,cord_y+posicion*separacion_y);
+    tft.setCursor(0,cord_y+posicion*separacion_y);
+    tft.print(letras[posicion]+String((info->Pastilla)+1));
+    //tft.drawString(String((info->Pastilla)+1),115,cord_y+posicion*separacion_y);
       break;
 
     case 3:
-      tft.drawString(String(info->CantidadPastillas),190,cord_y+posicion*separacion_y);
+      tft.setCursor(0,cord_y+posicion*separacion_y);
+      tft.print(letras[posicion]+String(info->CantidadPastillas));
+      //tft.drawString(String(info->CantidadPastillas),190,cord_y+posicion*separacion_y);
       break;
     }  
   }
-  for (posicion=0; posicion<=2; posicion++){
+  for (posicion=0; posicion<4; posicion++){
     boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
+    switch(posicion){
+    case 2:
+      boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_WHITE,TFT_BLUE,TFT_WHITE,"Reiniciar",2);
+      boton[posicion].drawButtonRectangular(false,true);
+    break;
+
+    case 3:
+      boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_WHITE,TFT_RED,TFT_WHITE,"Eliminar",2);
+      boton[posicion].drawButtonRectangular(false,true);
+    break;
+    }
   }
-  if(info->Intervalo==0 || info->DuracionDias==0 || info->Pastilla==Default){
-    tft.fillScreen(TFT_BLACK);
-    tft.drawString("Esta alarma no ha",0,40);tft.drawString("sido configurada",0,70);
-    retrasoMillis(3000);
-    return ATRAS;
-  }
-  for (posicion=0; posicion<=3; posicion++){
-    if(posicion==3)posicion=0;
+  for (posicion=0; posicion<=4; posicion++){
+    if(posicion==4)posicion=0;
     presionado=tft.getTouch(&x,&y);
     if(presionado && boton[posicion].contains(x,y))boton[posicion].press(true);
     else boton[posicion].press(false);
     if(boton[posicion].justReleased())apreto=posicion;
 
     switch (apreto){
-    case 0:
+    case 0://activar/desactivar
       info->Activa=!info->Activa;
       dibujarON_OFF(info->Activa);
+      memoriaAlarma.begin(namespacesAlarmas[(numero-1)],false);
+      memoriaAlarma.putBool("activa",info->Activa);
+      memoriaAlarma.end();
       apreto=Default;
     break;
 
-    case 1:
+    case 1://atras
       return ATRAS;
     break;
 
-    case 2:
+    case 2://reiniciar
+    info->Activa=true;
+    info->Proxima=rtc.now()+TimeSpan(0,info->Intervalo,0,0);//igualamos al tiempo actual sumandole 
+    info->CantidadPastillas = (info->DuracionDias*24)/info->Intervalo;
+    //goto start;  
+    break;
 
+    case 3://eliminar
+    info->Activa=false;
+    info->Intervalo=0;
+    info->Pastilla=Default;
+    info->DuracionDias=0;
+    info->CantidadPastillas=0;
+    memoriaAlarma.begin(namespacesAlarmas[0],false);
+    memoriaAlarma.putUChar("intervalo",info->Intervalo);
+    memoriaAlarma.putUChar("cantidad",info->CantidadPastillas);
+    memoriaAlarma.putUChar("pastilla",info->Pastilla);
+    memoriaAlarma.putUChar("duracion",info->DuracionDias);
+    memoriaAlarma.putBool("activa",info->Activa);
+    memoriaAlarma.end();
+    //goto start; no se si devolverlo a la anterior pantalla o mostrarle que se elemino todo
+    return ATRAS;
     break;
     }
   }  
@@ -1191,10 +1242,36 @@ void setup() {
     &Task_2,//punteron al objeto task
     0//no se
   );
+  for(uint8_t posicion=0;posicion<4;posicion++){
+    memoriaAlarma.begin(namespacesAlarmas[posicion],true);//accedemos al namespace corresponidente a cada alarma en modo lectura
+    Alarma[posicion].Intervalo = memoriaAlarma.getUChar("intervalo",0);//igualamos todos los parametros de la alarma a los guardados en la flash
+    Alarma[posicion].DuracionDias = memoriaAlarma.getUChar("duracion",0);
+    Alarma[posicion].CantidadPastillas = memoriaAlarma.getUChar("cantidad",0);
+    Alarma[posicion].Pastilla = memoriaAlarma.getUChar("pastilla",Default);
+    Alarma[posicion].Activa = memoriaAlarma.getBool("activa",false);//igualamos el estado de la alarma al guardado en la flash
+    Alarma[posicion].Proxima = {Alarma[posicion].Proxima.year(),Alarma[posicion].Proxima.month(),memoriaAlarma.getUChar("hora",0),memoriaAlarma.getUChar("minuto",0)};
+    memoriaAlarma.end();//cerramos el namespace para despues poder abrir otro
+  }
+memoriaAlarma.begin("PROGRAMADA_2",true);
+memoriaProgramadas.getBool("activa",false);
+memoriaAlarma.end();
+  /*for(uint8_t posicion=0;posicion<6;posicion++){
+    memoriaAlarma.begin(namespacesProgramadas[posicion],true);//accedemos al namespace corresponidente a cada alarma en modo lectura
+    Programadas[posicion].Hora = memoriaProgramadas.getUChar("horas");
+    Programadas[posicion].Pastilla = memoriaProgramadas.getUChar("pastilla",Default);
+    Programadas[posicion].Dias[0] = memoriaProgramadas.getUChar("dia_1",Default);
+    Programadas[posicion].Dias[1] = memoriaProgramadas.getUChar("dia_2",Default);
+    Programadas[posicion].Dias[2] = memoriaProgramadas.getUChar("dia_3",Default);
+    Programadas[posicion].Dias[3] = memoriaProgramadas.getUChar("dia_4",Default);
+    Programadas[posicion].Dias[4] = memoriaProgramadas.getUChar("dia_5",Default);
+    Programadas[posicion].Dias[5] = memoriaProgramadas.getUChar("dia_6",Default);
+    Programadas[posicion].Dias[6] = memoriaProgramadas.getUChar("dia_7",Default);
+    memoriaProgramadas.getBool("activa",false);
+    memoriaAlarma.end();//cerramos el namespace para despues poder abrir otro
+  }*/
 }
 
 void loop() {
-memoriaAlarma.getUChar("Cantidad",0);
 switch (MenuActual){
   default:
   MenuActual=menuInicio();
@@ -1254,10 +1331,8 @@ switch (MenuActual){
         break;
 
         case CONFIRMADO:
-        Serial.println("CONFIRMADO");
         Alarma[libre].Activa=true;
         Alarma[libre].Proxima=rtc.now()+TimeSpan(0,Alarma[libre].Intervalo,0,0);//igualamos al timepo actual sumandole 
-        Serial.println(Alarma[libre].Proxima.day(),DEC);Serial.print(Alarma[libre].Proxima.hour(),DEC);Serial.print(Alarma[libre].Proxima.minute(),DEC);
         Alarma[libre].CantidadPastillas = (Alarma[libre].DuracionDias*24)/Alarma[libre].Intervalo;//determinamos la cantidad de pastillas dividiendo los cantidad dias*24 sobre el intervalo
         verificados[0]=false;verificados[1]=false;verificados[2]=false;verificados[3]=false;//reiniciamos los verificadores a falso para la poxima ves que sean usados
         memoriaAlarma.begin(namespacesAlarmas[libre],false);
@@ -1266,6 +1341,8 @@ switch (MenuActual){
         memoriaAlarma.putUChar("duracion",Alarma[libre].DuracionDias);
         memoriaAlarma.putUChar("pastilla",Alarma[libre].Pastilla);
         memoriaAlarma.putBool("activa",Alarma[libre].Activa);
+        memoriaAlarma.putUChar("hora",Alarma[libre].Proxima.hour());
+        memoriaAlarma.putUChar("minuto",Alarma[libre].Proxima.minute());
         memoriaAlarma.end();
         PantallaActual=Default;
         MenuActual=Default;
@@ -1320,6 +1397,16 @@ switch (MenuActual){
 
     case CONFIRMADO:
       confirmado(&Programadas[libre].Activa);
+      memoriaProgramadas.begin(namespacesProgramadas[libre],false);
+      memoriaProgramadas.putUChar("pastilla",Programadas[libre].Pastilla);
+      memoriaProgramadas.putUChar("dia_1",Programadas[libre].Dias[0]);
+      memoriaProgramadas.putUChar("dia_2",Programadas[libre].Dias[1]);
+      memoriaProgramadas.putUChar("dia_3",Programadas[libre].Dias[2]);
+      memoriaProgramadas.putUChar("dia_4",Programadas[libre].Dias[3]);
+      memoriaProgramadas.putUChar("dia_5",Programadas[libre].Dias[4]);
+      memoriaProgramadas.putUChar("dia_6",Programadas[libre].Dias[5]);
+      memoriaProgramadas.putUChar("dia_7",Programadas[libre].Dias[6]);
+      memoriaProgramadas.putBool("activa",Programadas[libre].Activa);
       PantallaActual=Default;
       MenuActual=Default;
     break;
