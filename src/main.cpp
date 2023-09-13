@@ -1243,7 +1243,7 @@ void setup() {
     0//no se
   );
   for(uint8_t posicion=0;posicion<4;posicion++){
-    memoriaAlarma.begin(namespacesAlarmas[posicion],true);//accedemos al namespace corresponidente a cada alarma en modo lectura
+    memoriaAlarma.begin(namespacesAlarmas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
     Alarma[posicion].Intervalo = memoriaAlarma.getUChar("intervalo",0);//igualamos todos los parametros de la alarma a los guardados en la flash
     Alarma[posicion].DuracionDias = memoriaAlarma.getUChar("duracion",0);
     Alarma[posicion].CantidadPastillas = memoriaAlarma.getUChar("cantidad",0);
@@ -1252,12 +1252,12 @@ void setup() {
     Alarma[posicion].Proxima = {Alarma[posicion].Proxima.year(),Alarma[posicion].Proxima.month(),memoriaAlarma.getUChar("hora",0),memoriaAlarma.getUChar("minuto",0)};
     memoriaAlarma.end();//cerramos el namespace para despues poder abrir otro
   }
-memoriaAlarma.begin("PROGRAMADA_2",true);
+/*memoriaAlarma.begin("PROGRAMADA_2",true);
 memoriaProgramadas.getBool("activa",false);
-memoriaAlarma.end();
-  /*for(uint8_t posicion=0;posicion<6;posicion++){
-    memoriaAlarma.begin(namespacesProgramadas[posicion],true);//accedemos al namespace corresponidente a cada alarma en modo lectura
-    Programadas[posicion].Hora = memoriaProgramadas.getUChar("horas");
+memoriaAlarma.end();*/
+  for(uint8_t posicion=0;posicion<6;posicion++){
+    memoriaProgramadas.begin(namespacesProgramadas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
+    //Programadas[posicion].Hora = memoriaProgramadas.getUChar("horas",0);
     Programadas[posicion].Pastilla = memoriaProgramadas.getUChar("pastilla",Default);
     Programadas[posicion].Dias[0] = memoriaProgramadas.getUChar("dia_1",Default);
     Programadas[posicion].Dias[1] = memoriaProgramadas.getUChar("dia_2",Default);
@@ -1267,8 +1267,8 @@ memoriaAlarma.end();
     Programadas[posicion].Dias[5] = memoriaProgramadas.getUChar("dia_6",Default);
     Programadas[posicion].Dias[6] = memoriaProgramadas.getUChar("dia_7",Default);
     memoriaProgramadas.getBool("activa",false);
-    memoriaAlarma.end();//cerramos el namespace para despues poder abrir otro
-  }*/
+    memoriaProgramadas.end();//cerramos el namespace para despues poder abrir otro
+  }
 }
 
 void loop() {
