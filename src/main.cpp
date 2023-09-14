@@ -904,11 +904,11 @@ void pantallaCantPastillas(uint8_t cantidad){
   tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,50);
 }
 
-uint8_t infoProgramada(ProgramadaVar *info,int numero){
+uint8_t infoProgramada(ProgramadaVar *info,uint8_t numero){
   uint8_t cord_x=0,cord_y=80,separacion_y=60,posicion,apreto=Default;
   uint16_t x,y;
   bool presionado=false;
-  uint8_t cord_x_boton[3]={170,0,0},cord_y_boton[3]={20,0,190},ancho_boton[3]={65,40,240},alto_boton[3]={44,25,50};//el orden es switch(0),atras(1),editar(3)
+  uint8_t cord_x_boton[3]={170,0,0},cord_y_boton[3]={20,0,240},ancho_boton[3]={65,40,240},alto_boton[3]={44,25,80};//el orden es switch(0),atras(1),eliminar(2),editar(3)
   TFT_eSPI_Button boton[3];
   char letras[3][20]={"HORA:","DIAS:","PASTILLA:"};
   char dias[7][10]={"domingo","lunes","martes","miercoles","jueves","viernes","sabado"};
@@ -950,8 +950,14 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
 
     }  
   }
-  for (posicion=0; posicion<=2; posicion++){
+  for (posicion=0; posicion<3; posicion++){
     boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_TRANSPARENT,TFT_TRANSPARENT,TFT_TRANSPARENT,"",0);
+    switch(posicion){
+      case 2:
+        boton[posicion].initButtonUL(&tft,cord_x_boton[posicion],cord_y_boton[posicion],ancho_boton[posicion],alto_boton[posicion],TFT_WHITE,TFT_RED,TFT_WHITE,"Eliminar",2);
+        boton[posicion].drawButtonRectangular(false,true);
+      break;
+    }
   }
   for (posicion=0; posicion<=3; posicion++){
     if(posicion==3)posicion=0;
@@ -972,7 +978,22 @@ uint8_t infoProgramada(ProgramadaVar *info,int numero){
     break;
 
     case 2:
-
+    info->Activa=false;
+    info->Pastilla=Default;
+    info->Dias[0]=Default;info->Dias[1]=Default;info->Dias[2]=Default;info->Dias[3]=Default;info->Dias[4]=Default;info->Dias[5]=Default;info->Dias[6]=Default;
+    memoriaProgramadas.begin(namespacesProgramadas[numero-1],false);
+    memoriaAlarma.putUChar("dia_1",info->Dias[0]);
+    memoriaAlarma.putUChar("dia_2",info->Dias[1]);
+    memoriaAlarma.putUChar("dia_3",info->Dias[2]);
+    memoriaAlarma.putUChar("dia_4",info->Dias[3]);
+    memoriaAlarma.putUChar("dia_5",info->Dias[4]);
+    memoriaAlarma.putUChar("dia_6",info->Dias[5]);
+    memoriaAlarma.putUChar("dia_7",info->Dias[6]);
+    memoriaProgramadas.putUChar("pastilla",info->Pastilla);
+    memoriaProgramadas.putBool("activa",info->Activa);
+    memoriaProgramadas.end();
+    //goto start; no se si devolverlo a la anterior pantalla o mostrarle que se elemino todo
+    return ATRAS;    
     break;
     }
   } 
@@ -1073,7 +1094,7 @@ uint8_t infoALarma(AlarmaVar *info,int numero){
     info->Pastilla=Default;
     info->DuracionDias=0;
     info->CantidadPastillas=0;
-    memoriaAlarma.begin(namespacesAlarmas[0],false);
+    memoriaAlarma.begin(namespacesAlarmas[numero-1],false);
     memoriaAlarma.putUChar("intervalo",info->Intervalo);
     memoriaAlarma.putUChar("cantidad",info->CantidadPastillas);
     memoriaAlarma.putUChar("pastilla",info->Pastilla);
