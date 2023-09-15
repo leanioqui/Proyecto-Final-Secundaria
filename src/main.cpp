@@ -688,6 +688,19 @@ uint8_t menuExistentes(){
     presionado = tft.getTouch(&x,&y);//devuelve true si se apreta la pantalla y guarda las coordenadas en los parametros que le pasamos(tienen que ser unsigned short int si o si porque sino no los toma)
     if(posicion==3)posicion=0;//para que no cuente al infinito reiniciamos posicion, asi siempre esta chequeando los botones
     if(presionado && boton[posicion].contains(x,y)){
+      switch (posicion)
+      {
+      case 0:
+        boton[posicion].drawButtonRectangular(true);
+      break;
+      
+      case 1:
+        boton[posicion].drawButtonRectangular(true);
+      break;
+
+      case 2:
+      break;
+      }
       boton[posicion].press(true);//le decimos al boton que su estado es presionado.sirve para dar pie a otras funciones como justpressed
     }
        
@@ -899,9 +912,9 @@ void confirmado(bool *activa){
 
 void pantallaCantPastillas(uint8_t cantidad){
   tft.fillScreen(TFT_BLACK);
-  tft.setTextColor(TFT_BLUE,TFT_BLACK);
+  tft.setTextColor(TFT_WHITE,TFT_BLACK);
   tft.setTextSize(3);
-  tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,50);
+  tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,80);
 }
 
 uint8_t infoProgramada(ProgramadaVar *info,uint8_t numero){
@@ -1365,6 +1378,7 @@ switch (MenuActual){
         memoriaAlarma.putUChar("hora",Alarma[libre].Proxima.hour());
         memoriaAlarma.putUChar("minuto",Alarma[libre].Proxima.minute());
         memoriaAlarma.end();
+        pantallaCantPastillas(Alarma[libre].CantidadPastillas);
         PantallaActual=Default;
         MenuActual=Default;
         break;
