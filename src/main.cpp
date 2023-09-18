@@ -913,8 +913,9 @@ void confirmado(bool *activa){
 void pantallaCantPastillas(uint8_t cantidad){
   tft.fillScreen(TFT_BLACK);
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
-  tft.setTextSize(3);
+  tft.setTextSize(2);
   tft.drawString("CARGUE "+String(cantidad)+" PASTILLAS",0,80);
+  retrasoMillis(3800);
 }
 
 uint8_t infoProgramada(ProgramadaVar *info,uint8_t numero){
