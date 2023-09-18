@@ -7,6 +7,8 @@
 #include <RTClib.h>
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
 #include <Preferences.h>//libreria que viene con el esp para escribir en la flash
+#include <cancionesBuzzer.h>
+#include <cancionesBuzzer.cpp>
 
 #define ATRAS 20
 #define Default 90
@@ -172,6 +174,26 @@ void retrasoMillis(unsigned long tiempo) {
   }
 }
 
+void tocaCancion(){
+  switch (cancionElegida){
+  case 0:
+    estrellita();
+  break;
+
+  case 1:
+    cancionX();
+  break;
+
+  case 2:
+    himnoDeLaAlegria();
+  break;
+
+  case 3:
+    cancionY();
+  break;  
+  }
+}
+
 void loop2 (void *parameter){
   while (1){
     DateTime ahora=rtc.now();
@@ -186,7 +208,7 @@ void loop2 (void *parameter){
       if(Alarma[posicion].Proxima==rtc.now() && Alarma[posicion].Activa){
         //-> funcion servomotor
         //->funcion bomba de agua
-        //->funcion de sonido alarma
+        tocaCancion();//->funcion de sonido alarma
         Serial.println("RING RING");
         Alarma[posicion].Proxima = Alarma[posicion].Proxima + TimeSpan(0,Alarma[posicion].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
         Alarma[posicion].CantidadPastillas--;
@@ -198,8 +220,9 @@ void loop2 (void *parameter){
     }
     for(uint8_t posicion=0; posicion<6; posicion++){
       for(uint8_t dia=0; dia<7; dia++){
-        if(Programadas[posicion].Hora.hour()==ahora.hour() && Programadas[posicion].Hora.minute()==ahora.minute() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
+        if(Programadas[posicion].Hora.hour()==ahora.hour() && Programadas[posicion].Hora.minute()==ahora.minute() && Programadas[posicion].Hora.second()==ahora.second() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
         Serial.println("RANG RANG");
+        tocaCancion();
         }
       }
     }
@@ -742,7 +765,7 @@ uint8_t menuConfiguracion(){
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(3);
  tft.setTextColor(TFT_WHITE,TFT_BLACK);
- tft.drawString("CONFIGURACION",10,40);
+ tft.drawString("CONFIGURACION",5,40);
  botonAtras();//el boton para retroceder
  
  uint8_t cord_x=0, cord_y=80, ancho=240, alto=60;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
@@ -868,7 +891,7 @@ void opcionesMusica(uint8_t *cancion){
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
  tft.setTextColor(TFT_WHITE,TFT_BLACK);
- tft.drawString("Elija que cancion sonara",0,40);
+ tft.drawString("Elija la cancion",20,40);
  botonAtras();//el boton para retroceder
  
  uint8_t cord_x=0, cord_y=80, ancho=240, alto=60;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
