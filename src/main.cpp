@@ -47,6 +47,7 @@ RTC_DS3231 rtc;
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[6];
 uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
+bool mostrarHora=false;
 
 /*void touch_calibrate(){
  
@@ -1330,6 +1331,13 @@ memoriaAlarma.end();*/
 }
 
 void loop() {
+/*if(mostrarHora){
+  DateTime ahora=rtc.now;
+  tft.setTextSize(1);
+  tft.setTextColor(TFT_WHITE,TFT_BLACK);
+  tft.setCursor(200,0);
+  tft.print(String(ahora.hour)+":"+String(ahora.minute));
+}*/
 switch (MenuActual){
   default:
   MenuActual=menuInicio();
