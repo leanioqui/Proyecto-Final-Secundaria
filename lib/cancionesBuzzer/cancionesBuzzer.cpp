@@ -1,30 +1,30 @@
 #include "cancionesBuzzer.h"
 
-static int Si2 = 1975;
-static int LaS2 = 1864;
-static int La2 = 1760;
-static int SolS2 = 1661;
-static int Sol2 = 1567;
-static int FaS2 = 1479;
-static int Fa2 = 1396;
-static int Mi2 = 1318;
-static int ReS2 = 1244;
-static int Re2 = 1174;
-static int DoS2 = 1108;
-static int Do2 = 1046;
+#define Si2 1975
+#define LaS2 1864
+#define La2 1760
+#define SolS2 1661
+#define Sol2 1567
+#define FaS2 1479
+#define Fa2 1396
+#define Mi2 1318
+#define ReS2 1244
+#define Re2 1174
+#define DoS2 1108
+#define Do2 1046
 // octava baja
-static int Si = 987;
-static int LaS = 932;
-static int La = 880;
-static int SolS = 830;
-static int Sol = 783;
-static int FaS = 739;
-static int Fa = 698;
-static int Mi = 659;
-static int ReS = 622;
-static int Re = 587;
-static int DoS = 554;
-static int Do = 523;
+#define Si 987
+#define LaS 932
+#define La 880
+#define SolS 830
+#define Sol 783
+#define FaS 739
+#define Fa 698
+#define Mi 659
+#define ReS 622
+#define Re 587
+#define DoS 554
+#define Do 523
 
 // definimos las notas
 /*static int redonda=0;
@@ -62,7 +62,7 @@ void retrasoMillisBuzzer(unsigned long tiempo)
   }
 }
 
-int estrellita()
+void estrellita()
 {
 
   ledcWriteTone(0, Sol); //(pin, frecuencia)
@@ -241,7 +241,7 @@ int estrellita()
   retrasoMillisBuzzer(1500);
 }
 
-int cancionX()
+void cancionX()
 {
 
   ledcWriteTone(0, Sol); //(pin, frecuencia)
@@ -383,7 +383,7 @@ int cancionX()
   retrasoMillisBuzzer(1500);
 }
 
-int himnoDeLaAlegria()
+void himnoDeLaAlegria()
 {
 
   ledcWriteTone(0, Mi2);
@@ -520,7 +520,7 @@ int himnoDeLaAlegria()
   retrasoMillisBuzzer(1500);
 }
 
-int cancionY()
+void cancionY()
 {
   ledcWriteTone(0, Si);
   retrasoMillisBuzzer(125);

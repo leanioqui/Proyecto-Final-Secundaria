@@ -1160,11 +1160,17 @@ uint8_t listaAlarmas(){
  boolean presionado=false;
  
   for(posicion=0; posicion<5; posicion++){//estos for anidados dibujan el teclado
-     
-    boton[posicion].initButtonUL(&tft, cord_x, cord_y + posicion * alto, ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE, letras[posicion], 3);//esta funcion dibuja los botones desde las esquina superior izq
-    //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
-    boton[posicion].drawButtonRectangular();//esta funcion dibuja el boton con los parametros dados por la funcion anterior
-    if(posicion==4){boton[posicion].initButtonUL(&tft, cord_x, 0 , 40, 25,TFT_TRANSPARENT, TFT_TRANSPARENT, TFT_TRANSPARENT,"", 0);}//boton de atras
+
+    switch(posicion){
+      default:
+      boton[posicion].initButtonUL(&tft, cord_x, cord_y + posicion * alto, ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE, letras[posicion], 3);//esta funcion dibuja los botones desde las esquina superior izq
+      //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
+      boton[posicion].drawButtonRectangular();//esta funcion dibuja el boton con los parametros dados por la funcion anterior
+      break;
+      case 4:  
+      boton[posicion].initButtonUL(&tft, cord_x, 0 , 40, 25,TFT_TRANSPARENT, TFT_TRANSPARENT, TFT_TRANSPARENT,"", 0);//boton de atras
+      break;
+    }
   }
   for(posicion=0;posicion<4;posicion++){
     if(Alarma[posicion].Activa) tft.fillCircle(210,110+60*posicion,10,TFT_GREEN);
@@ -1223,13 +1229,16 @@ uint8_t listaProgramadas(){
  boolean presionado=false;
  
   for(posicion=0; posicion<7; posicion++){//estos for anidados dibujan el teclado
-     
-    if(posicion!=6){
+    switch(posicion){ 
+    default:
       boton[posicion].initButtonUL(&tft, cord_x, cord_y + posicion * alto, ancho, alto,TFT_WHITE, TFT_BLUE, TFT_WHITE, letras[posicion], 3);//esta funcion dibuja los botones desde las esquina superior izq
       //boton[posicion].initButton(&tft, posciion en X ,posicion en Y, ANCHO ,ALTO , color borde,color relleño, color texto,texto, tamaño fuente del texto);
       boton[posicion].drawButtonRectangular();//esta funcion dibuja el boton con los parametros dados por la funcion anterior
+    break; 
+    case 6:
+      boton[posicion].initButtonUL(&tft, cord_x, 0 , 40, 25,TFT_TRANSPARENT, TFT_TRANSPARENT, TFT_TRANSPARENT,"", 0);//boton de atras
+    break; 
     }
-    else boton[posicion].initButtonUL(&tft, cord_x, 0 , 40, 25,TFT_TRANSPARENT, TFT_TRANSPARENT, TFT_TRANSPARENT,"", 0);//boton de atras
   }
   for(posicion=0;posicion<6;posicion++){
     if(Programadas[posicion].Activa) tft.fillCircle(220,100+40*posicion,10,TFT_GREEN);
@@ -1331,13 +1340,13 @@ memoriaAlarma.end();*/
 }
 
 void loop() {
-/*if(mostrarHora){
-  DateTime ahora=rtc.now;
+if(mostrarHora){
+  DateTime ahora3=rtc.now();
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
   tft.setCursor(200,0);
-  tft.print(String(ahora.hour)+":"+String(ahora.minute));
-}*/
+  tft.print(String(ahora3.hour())+":"+String(ahora3.minute()));
+}
 switch (MenuActual){
   default:
   MenuActual=menuInicio();

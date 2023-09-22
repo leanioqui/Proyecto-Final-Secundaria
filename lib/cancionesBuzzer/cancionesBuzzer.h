@@ -2,11 +2,11 @@
 
 void retrasoMillisBuzzer(unsigned long tiempo);
     
-int estrellita();
+void estrellita();
 
-int cancionX();
+void cancionX();
 
-int himnoDeLaAlegria();
+void himnoDeLaAlegria();
 
-int cancionY();
+void cancionY();
 
