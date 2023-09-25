@@ -9,9 +9,11 @@
 #include <Preferences.h>//libreria que viene con el esp para escribir en la flash
 #include <cancionesBuzzer.h>
 #include <cancionesBuzzer.cpp>
+#include <Servo.h>
 
 #define ATRAS 20
 #define Default 90
+#define buzzer 14
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
 enum{PASTILLA_1, PASTILLA_2, PASTILLA_3, PASTILLA_4};
@@ -213,7 +215,7 @@ void loop2 (void *parameter){
       if(Alarma[posicion].Proxima==rtc.now() && Alarma[posicion].Activa){
         //-> funcion servomotor
         //->funcion bomba de agua
-        tocaCancion();//->funcion de sonido alarma
+        //tocaCancion();//->funcion de sonido alarma
         Serial.println("RING RING");
         Alarma[posicion].Proxima = Alarma[posicion].Proxima + TimeSpan(0,Alarma[posicion].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
         Alarma[posicion].CantidadPastillas--;
@@ -1304,6 +1306,8 @@ void setup() {
   //touch_calibrate();
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
   tft.setTouch(calData);
+  ledcAttachPin(buzzer, 0);
+  pinMode(0,OUTPUT);
 
   xTaskCreatePinnedToCore(
     loop2,//la funcion que ejecuta la task
@@ -1341,6 +1345,7 @@ memoriaAlarma.end();*/
     memoriaProgramadas.getBool("activa",false);
     memoriaProgramadas.end();//cerramos el namespace para despues poder abrir otro
   }
+  himnoDeLaAlegria();
 }
 
 void loop() {
