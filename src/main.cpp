@@ -104,6 +104,10 @@ void botonAtras(){
   atras.deleteSprite();
 }
 
+void dispensarPastilla(uint8_t pastilla){
+
+}
+
 void dibujarRenglon(bool dosPuntos=false){
   TFT_eSprite img = TFT_eSprite(&tft);
 
