@@ -50,7 +50,7 @@ Servo Servos[4];
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[6];
 uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
-bool mostrarHora=false;
+bool mostrarHora=true;
 
 /*void touch_calibrate(){
  
@@ -107,13 +107,22 @@ void botonAtras(){
   atras.deleteSprite();
 }
 
+void retrasoMillis(unsigned long tiempo) {
+  unsigned long tiempoInicio = 0;
+  tiempoInicio = millis();
+
+  while (millis() - tiempoInicio < tiempo) {
+
+  }
+}
+
 void dispensarPastilla(uint8_t pastilla){
-  Servos[pastilla].write(180);
-  retrasoMillis(800);
   Servos[pastilla].write(0);
+  delay(3000);
+  /*Servos[pastilla].write(0);
   retrasoMillis(300);
   Servos[pastilla].write(180);
-  retrasoMillis(500);
+  retrasoMillis(500);*/
 }
 
 void dibujarRenglon(bool dosPuntos=false){
@@ -176,15 +185,6 @@ void dibujarCalendario(){
   img.pushImage(0,0,90,90,calendario);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   img.pushSprite(0,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   img.deleteSprite();
-}
-
-void retrasoMillis(unsigned long tiempo) {
-  unsigned long tiempoInicio = 0;
-  tiempoInicio = millis();
-
-  while (millis() - tiempoInicio < tiempo) {
-
-  }
 }
 
 void tocaCancion(){
@@ -1314,6 +1314,11 @@ void setup() {
   tft.setTouch(calData);
   ledcAttachPin(buzzer, 0);
   pinMode(0,OUTPUT);
+  /*Servos[0].attach(32);
+  Servos[1].attach(33);
+  Servos[2].attach(34);
+  Servos[3].attach(36);*/
+  Servos[0].attach(27,0/*,0,360,1000,20000*/);
 
   xTaskCreatePinnedToCore(
     loop2,//la funcion que ejecuta la task
@@ -1356,6 +1361,20 @@ memoriaAlarma.end();*/
 
 void loop() {
 if(mostrarHora){
+dispensarPastilla(0);
+mostrarHora=false;
+}
+  /*Servos[0].write(0);
+  delay(1000);
+  Servos[0].write(-90);
+  delay(5000);
+  //retrasoMillis(300);
+  //Servos[0].write(0);
+  //retrasoMillis(300);
+  //Servos[0].write(90);
+
+
+/*if(mostrarHora){
   DateTime ahora3=rtc.now();
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
@@ -1616,5 +1635,5 @@ switch (MenuActual){
       MenuActual=Default;
     }
     break;
-  }
+  }*/
 }
