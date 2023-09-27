@@ -46,6 +46,7 @@ char namespacesProgramadas [6][13]={"PROGRAMADA_1","PROGRAMADA_2","PROGRAMADA_3"
 TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
+Servo Servos[4];
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[6];
 uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
@@ -107,7 +108,12 @@ void botonAtras(){
 }
 
 void dispensarPastilla(uint8_t pastilla){
-
+  Servos[pastilla].write(180);
+  retrasoMillis(800);
+  Servos[pastilla].write(0);
+  retrasoMillis(300);
+  Servos[pastilla].write(180);
+  retrasoMillis(500);
 }
 
 void dibujarRenglon(bool dosPuntos=false){
