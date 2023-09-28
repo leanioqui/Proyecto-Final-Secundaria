@@ -13,7 +13,7 @@
 
 #define ATRAS 20
 #define Default 90
-#define buzzer 14
+#define buzzer 12
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
 enum{PASTILLA_1, PASTILLA_2, PASTILLA_3, PASTILLA_4};
@@ -1360,21 +1360,21 @@ memoriaAlarma.end();*/
 }
 
 void loop() {
-if(mostrarHora){
+/*if(mostrarHora){
 dispensarPastilla(0);
 mostrarHora=false;
-}
+}*/
   /*Servos[0].write(0);
   delay(1000);
   Servos[0].write(-90);
-  delay(5000);
+  delay(5000);*/
   //retrasoMillis(300);
   //Servos[0].write(0);
   //retrasoMillis(300);
   //Servos[0].write(90);
 
 
-/*if(mostrarHora){
+if(mostrarHora){
   DateTime ahora3=rtc.now();
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
@@ -1635,5 +1635,5 @@ switch (MenuActual){
       MenuActual=Default;
     }
     break;
-  }*/
+  }
 }
