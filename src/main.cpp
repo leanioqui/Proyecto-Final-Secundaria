@@ -9,11 +9,19 @@
 #include <Preferences.h>//libreria que viene con el esp para escribir en la flash
 #include <cancionesBuzzer.h>
 #include <cancionesBuzzer.cpp>
-#include <Servo.h>
 
 #define ATRAS 20
 #define Default 90
 #define buzzer 12
+#define motor1Pin1 32
+#define motor1Pin2 26
+#define motor2Pin1 25
+#define motor2Pin2 33
+#define motor3Pin1 3
+#define motor3Pin2 5
+#define motor4Pin1 17
+#define motor4Pin2 0
+
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
 enum{PASTILLA_1, PASTILLA_2, PASTILLA_3, PASTILLA_4};
@@ -46,7 +54,6 @@ char namespacesProgramadas [6][13]={"PROGRAMADA_1","PROGRAMADA_2","PROGRAMADA_3"
 TFT_eSPI tft = TFT_eSPI();
 TaskHandle_t Task_2;
 RTC_DS3231 rtc;
-Servo Servos[4];
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[6];
 uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
@@ -117,12 +124,32 @@ void retrasoMillis(unsigned long tiempo) {
 }
 
 void dispensarPastilla(uint8_t pastilla){
-  Servos[pastilla].write(0);
-  delay(3000);
-  /*Servos[pastilla].write(0);
-  retrasoMillis(300);
-  Servos[pastilla].write(180);
-  retrasoMillis(500);*/
+
+  switch (pastilla){
+  case 0:
+    digitalWrite(motor1Pin1,HIGH);
+    digitalWrite(motor1Pin2,LOW);
+    retrasoMillis(300);
+  break;
+  
+  case 1:
+    digitalWrite(motor2Pin1,HIGH);
+    digitalWrite(motor2Pin2,LOW);
+    retrasoMillis(300);  
+  break;
+
+  case 2:
+    digitalWrite(motor3Pin1,HIGH);
+    digitalWrite(motor3Pin2,LOW);
+    retrasoMillis(300);  
+  break;
+
+  case 3:
+    digitalWrite(motor4Pin1,HIGH);
+    digitalWrite(motor4Pin2,LOW);
+    retrasoMillis(300);  
+  break;
+  }
 }
 
 void dibujarRenglon(bool dosPuntos=false){
@@ -1312,13 +1339,14 @@ void setup() {
   //touch_calibrate();
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
   tft.setTouch(calData);
-  ledcAttachPin(buzzer, 0);
-  pinMode(0,OUTPUT);
-  /*Servos[0].attach(32);
-  Servos[1].attach(33);
-  Servos[2].attach(34);
-  Servos[3].attach(36);*/
-  Servos[0].attach(27,0/*,0,360,1000,20000*/);
+  pinMode(motor1Pin1,OUTPUT);
+  pinMode(motor1Pin2,OUTPUT);
+  pinMode(motor2Pin1,OUTPUT);
+  pinMode(motor2Pin2,OUTPUT);
+  pinMode(motor3Pin1,OUTPUT);
+  pinMode(motor3Pin2,OUTPUT);
+  pinMode(motor4Pin1,OUTPUT);
+  pinMode(motor4Pin2,OUTPUT);
 
   xTaskCreatePinnedToCore(
     loop2,//la funcion que ejecuta la task
@@ -1339,9 +1367,7 @@ void setup() {
     Alarma[posicion].Proxima = {Alarma[posicion].Proxima.year(),Alarma[posicion].Proxima.month(),memoriaAlarma.getUChar("hora",0),memoriaAlarma.getUChar("minuto",0)};
     memoriaAlarma.end();//cerramos el namespace para despues poder abrir otro
   }
-/*memoriaAlarma.begin("PROGRAMADA_2",true);
-memoriaProgramadas.getBool("activa",false);
-memoriaAlarma.end();*/
+
   for(uint8_t posicion=0;posicion<6;posicion++){
     memoriaProgramadas.begin(namespacesProgramadas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
     //Programadas[posicion].Hora = memoriaProgramadas.getUChar("horas",0);
@@ -1356,24 +1382,9 @@ memoriaAlarma.end();*/
     memoriaProgramadas.getBool("activa",false);
     memoriaProgramadas.end();//cerramos el namespace para despues poder abrir otro
   }
-  himnoDeLaAlegria();
 }
 
 void loop() {
-/*if(mostrarHora){
-dispensarPastilla(0);
-mostrarHora=false;
-}*/
-  /*Servos[0].write(0);
-  delay(1000);
-  Servos[0].write(-90);
-  delay(5000);*/
-  //retrasoMillis(300);
-  //Servos[0].write(0);
-  //retrasoMillis(300);
-  //Servos[0].write(90);
-
-
 if(mostrarHora){
   DateTime ahora3=rtc.now();
   tft.setTextSize(1);
