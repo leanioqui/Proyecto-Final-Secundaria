@@ -1393,6 +1393,15 @@ void setup() {
 
 void loop() {
 if(mostrarHora){
+  digitalWrite(32,HIGH);
+  digitalWrite(26,LOW);
+  delay(700);
+  mostrarHora=false;
+  digitalWrite(32,LOW);
+  digitalWrite(26,LOW);
+}
+
+/*if(mostrarHora){
   DateTime ahora3=rtc.now();
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
@@ -1653,5 +1662,5 @@ switch (MenuActual){
       MenuActual=Default;
     }
     break;
-  }
+  }*/
 }
