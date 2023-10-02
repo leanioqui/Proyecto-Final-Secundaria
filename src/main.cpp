@@ -26,7 +26,7 @@ bool verificados[4]={false,false,false,false};//son para comprobar si se setearo
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
 enum{PASTILLA_1, PASTILLA_2, PASTILLA_3, PASTILLA_4};
 enum{DURACION,INTERVALO,PASTILLA,CONFIRMADO};
-enum{CANCION,AGUA,TIMER};
+enum{CANCION,AGUA,MANUAL};
 enum{CANCION_1, CANCION_2, CANCION_3, CANCION_4};
 enum{TECLADO_PASTILLA,TECLADO_DIAS,TECLADO_HORA};
 enum{ALARMA_1,ALARMA_2,ALARMA_3,ALARMA_4,BOTON_ATRAS};
@@ -800,7 +800,7 @@ void salvaPantalla(){
 
 uint8_t menuConfiguracion(){
  TFT_eSPI_Button boton[4];
- char letras[3][30] = {"Sonido", "Vaso de agua", "Timer off"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
+ char letras[3][30] = {"Sonido", "Vaso de agua", "Modo manual"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(3);
@@ -850,10 +850,10 @@ uint8_t menuConfiguracion(){
         return CANCION;
       break;
 
-      case TIMER:
+      case MANUAL:
         boton[botonActual].drawButtonRectangular(true);
-        Serial.println("TIMER");
-        return TIMER;
+        Serial.println("MANUAL");
+        return MANUAL;
       break;
 
     }
@@ -1330,6 +1330,13 @@ uint8_t listaProgramadas(){
   }
 }
 
+uint8_t modoManual(){
+  uint8_t pastilla;
+  selector1Pastilla(&pastilla);
+  dispensarPastilla(pastilla);
+  Serial.println("se dispenso: "+String(pastilla));
+}
+
 void setup() {
   tft.init();
   Serial.begin(9600);
@@ -1637,7 +1644,7 @@ switch (MenuActual){
       PantallaActual=Default;
       break;
       
-      case TIMER:
+      case MANUAL:
       PantallaActual=Default;
       break;
 

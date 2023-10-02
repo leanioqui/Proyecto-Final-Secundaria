@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": "../../proyecto-6to"
+		},
+		{
+			"name": "Pastillero automatico",
+			"path": ".."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"cstdlib": "cpp"
+		}
+	}
+}
