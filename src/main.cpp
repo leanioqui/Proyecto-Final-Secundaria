@@ -1395,7 +1395,7 @@ void loop() {
 if(mostrarHora){
   digitalWrite(32,HIGH);
   digitalWrite(26,LOW);
-  delay(700);
+  delay(750);
   mostrarHora=false;
   digitalWrite(32,LOW);
   digitalWrite(26,LOW);
