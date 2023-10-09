@@ -21,6 +21,7 @@
 #define motor3Pin2 5
 #define motor4Pin1 17
 #define motor4Pin2 0
+#define infrarrojo 8
 
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
@@ -123,31 +124,60 @@ void retrasoMillis(unsigned long tiempo) {
   }
 }
 
-void dispensarPastilla(uint8_t pastilla){
-
+void moverMotores(uint8_t pastilla){
+bool estadoPrevio;
+estadoPrevio=digitalRead(infrarrojo);
   switch (pastilla){
   case 0:
     digitalWrite(motor1Pin1,HIGH);
     digitalWrite(motor1Pin2,LOW);
-    retrasoMillis(300);
+    retrasoMillis(50);
+    while (estadoPrevio!=digitalRead(infrarrojo)){
+      digitalWrite(motor1Pin1,HIGH);
+      digitalWrite(motor1Pin2,LOW);
+    }
+    digitalWrite(motor1Pin1,LOW);
+    digitalWrite(motor1Pin2,LOW);
+    
   break;
   
   case 1:
     digitalWrite(motor2Pin1,HIGH);
     digitalWrite(motor2Pin2,LOW);
-    retrasoMillis(300);  
+    retrasoMillis(50);  
+    while (estadoPrevio!=digitalRead(infrarrojo)){
+      digitalWrite(motor2Pin1,HIGH);
+      digitalWrite(motor2Pin2,LOW);
+    }
+    digitalWrite(motor2Pin1,LOW);
+    digitalWrite(motor2Pin2,LOW);
+    
   break;
 
   case 2:
     digitalWrite(motor3Pin1,HIGH);
     digitalWrite(motor3Pin2,LOW);
-    retrasoMillis(300);  
+    retrasoMillis(50);  
+    while (estadoPrevio!=digitalRead(infrarrojo)){
+      digitalWrite(motor3Pin1,HIGH);
+      digitalWrite(motor3Pin2,LOW);
+    }
+    digitalWrite(motor3Pin1,LOW);
+    digitalWrite(motor3Pin2,LOW);
+    
   break;
 
   case 3:
     digitalWrite(motor4Pin1,HIGH);
     digitalWrite(motor4Pin2,LOW);
-    retrasoMillis(300);  
+    retrasoMillis(50);
+    while (estadoPrevio!=digitalRead(infrarrojo)){
+      digitalWrite(motor4Pin1,HIGH);
+      digitalWrite(motor4Pin2,LOW);      
+    }
+    digitalWrite(motor4Pin1,HIGH);
+    digitalWrite(motor4Pin2,LOW);
+      
   break;
   }
 }
@@ -1333,7 +1363,7 @@ uint8_t listaProgramadas(){
 uint8_t modoManual(){
   uint8_t pastilla;
   selector1Pastilla(&pastilla);
-  dispensarPastilla(pastilla);
+  moverMotores(pastilla);
   Serial.println("se dispenso: "+String(pastilla));
 }
 
@@ -1354,6 +1384,7 @@ void setup() {
   pinMode(motor3Pin2,OUTPUT);
   pinMode(motor4Pin1,OUTPUT);
   pinMode(motor4Pin2,OUTPUT);
+  pinMode(infrarrojo,INPUT);
 
   xTaskCreatePinnedToCore(
     loop2,//la funcion que ejecuta la task
