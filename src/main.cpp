@@ -22,6 +22,7 @@
 #define motor4Pin1 17
 #define motor4Pin2 0
 #define infrarrojo 8
+#define bombaAgua 14
 
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
 enum{ALARMA,PROGRAMADA,EXISTENTES,CONFIGURACION};
@@ -104,6 +105,38 @@ bool mostrarHora=true;
 }
 */
 
+void retrasoMillis(unsigned long tiempo) {
+  unsigned long tiempoInicio = 0;
+  tiempoInicio = millis();
+
+  while (millis() - tiempoInicio < tiempo) {
+
+  }
+}
+
+void dispensaAgua(){
+  switch (cantidadAgua){
+
+  case 0:  
+  digitalWrite(bombaAgua,LOW);  
+    break;
+
+  case 50:
+  digitalWrite(bombaAgua,LOW);
+  retrasoMillis(1500);
+  
+  case 100:
+  digitalWrite(bombaAgua,LOW);
+  retrasoMillis(3000);  
+    break;
+
+  case 150:
+  digitalWrite(bombaAgua, LOW);//logica negativa
+  retrasoMillis(5000);
+    break;
+  }
+}
+
 void botonAtras(){
   TFT_eSprite atras = TFT_eSprite(&tft);
 
@@ -113,15 +146,6 @@ void botonAtras(){
   atras.pushImage(0,0,40,25,flecha);// las coordenadas tienen que ser 0,0 porque son las coordenadas del sprite si no son 0,0 se va a dibujar desfasado(cambiarlo para probar y ver que es asi) y el tamaño de la imagen que tiene que ser el mismo que en createSprite y que imagen le vamos a estar asignado al sprite(esta funcion carga la imagen dentro del sprite)
   atras.pushSprite(0,0,TFT_TRANSPARENT);//envia la imagen a la pantalla en las coordenadas que le pasemos y el color de fondo que tendra el sprite
   atras.deleteSprite();
-}
-
-void retrasoMillis(unsigned long tiempo) {
-  unsigned long tiempoInicio = 0;
-  tiempoInicio = millis();
-
-  while (millis() - tiempoInicio < tiempo) {
-
-  }
 }
 
 void moverMotores(uint8_t pastilla){
@@ -622,6 +646,7 @@ uint8_t configAlarma(){
 
 uint8_t menuInicio(){
  TFT_eSPI_Button boton[4];
+ Serial.printf("\nTriolo Gay");
  char letras[4][30] = {"Alarma", "Programada", "Existentes", "Configuracion"};//texto de los botones. problema parece que la funcuion para los botones solo acepta texto de 9 caracteres
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
@@ -1385,6 +1410,7 @@ void setup() {
   pinMode(motor4Pin1,OUTPUT);
   pinMode(motor4Pin2,OUTPUT);
   pinMode(infrarrojo,INPUT);
+  pinMode(bombaAgua,OUTPUT);
 
   xTaskCreatePinnedToCore(
     loop2,//la funcion que ejecuta la task
@@ -1423,14 +1449,14 @@ void setup() {
 }
 
 void loop() {
-if(mostrarHora){
+/*if(mostrarHora){
   digitalWrite(32,HIGH);
   digitalWrite(26,LOW);
   delay(750);
   mostrarHora=false;
   digitalWrite(32,LOW);
   digitalWrite(26,LOW);
-}
+}*/
 
 /*if(mostrarHora){
   DateTime ahora3=rtc.now();
@@ -1438,7 +1464,7 @@ if(mostrarHora){
   tft.setTextColor(TFT_WHITE,TFT_BLACK);
   tft.setCursor(200,0);
   tft.print(String(ahora3.hour())+":"+String(ahora3.minute()));
-}
+}*/
 switch (MenuActual){
   default:
   MenuActual=menuInicio();
@@ -1693,5 +1719,5 @@ switch (MenuActual){
       MenuActual=Default;
     }
     break;
-  }*/
+  }
 }
