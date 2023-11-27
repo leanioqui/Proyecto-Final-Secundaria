@@ -7,8 +7,7 @@
 #include <RTClib.h>
 #include <cstdlib>//libreria que usamos para convertir caracteres a enteros
 #include <Preferences.h>//libreria que viene con el esp para escribir en la flash
-#include <cancionesBuzzer.h>
-#include <cancionesBuzzer.cpp>
+#include "cancionesBuzzer.h"
 
 #define ATRAS 20
 #define Default 90
@@ -58,7 +57,7 @@ TaskHandle_t Task_2;
 RTC_DS3231 rtc;
 AlarmaVar Alarma[4];
 ProgramadaVar Programadas[6];
-uint8_t cantidadAgua,cancionElegida,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
+uint8_t cantidadAgua=0,cancionElegida=0,MenuActual=Default,PantallaActual=Default,subMenu,estadoPrevio;
 bool mostrarHora=true;
 
 /*void touch_calibrate(){
@@ -300,8 +299,8 @@ void loop2 (void *parameter){
       }
       
       if(Alarma[posicion].Proxima==rtc.now() && Alarma[posicion].Activa){
-        //-> funcion servomotor
-        //->funcion bomba de agua
+        moverMotores(Alarma[posicion].Pastilla);//-> funcion servomotor
+        dispensaAgua();//->funcion bomba de agua
         //tocaCancion();//->funcion de sonido alarma
         Serial.println("RING RING");
         Alarma[posicion].Proxima = Alarma[posicion].Proxima + TimeSpan(0,Alarma[posicion].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
@@ -316,6 +315,8 @@ void loop2 (void *parameter){
       for(uint8_t dia=0; dia<7; dia++){
         if(Programadas[posicion].Hora.hour()==ahora.hour() && Programadas[posicion].Hora.minute()==ahora.minute() && Programadas[posicion].Hora.second()==ahora.second() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
         Serial.println("RANG RANG");
+        moverMotores(Programadas[posicion].Pastilla);
+        dispensaAgua();
         tocaCancion();
         }
       }
@@ -1390,6 +1391,7 @@ uint8_t modoManual(){
   selector1Pastilla(&pastilla);
   moverMotores(pastilla);
   Serial.println("se dispenso: "+String(pastilla));
+  return 1;
 }
 
 void setup() {
@@ -1412,15 +1414,6 @@ void setup() {
   pinMode(infrarrojo,INPUT);
   pinMode(bombaAgua,OUTPUT);
 
-  xTaskCreatePinnedToCore(
-    loop2,//la funcion que ejecuta la task
-    "Task_2",//nombbre que le queremos poner
-    100000,//memoria asignada a la task
-    NULL,//nose
-    1,//prioridad
-    &Task_2,//punteron al objeto task
-    0//no se
-  );
   for(uint8_t posicion=0;posicion<4;posicion++){
     memoriaAlarma.begin(namespacesAlarmas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
     Alarma[posicion].Intervalo = memoriaAlarma.getUChar("intervalo",0);//igualamos todos los parametros de la alarma a los guardados en la flash
@@ -1445,7 +1438,16 @@ void setup() {
     Programadas[posicion].Dias[6] = memoriaProgramadas.getUChar("dia_7",Default);
     memoriaProgramadas.getBool("activa",false);
     memoriaProgramadas.end();//cerramos el namespace para despues poder abrir otro
-  }
+  }  
+  xTaskCreatePinnedToCore(
+    loop2,//la funcion que ejecuta la task
+    "Task_2",//nombbre que le queremos poner
+    100000,//memoria asignada a la task
+    NULL,//nose
+    0,//prioridad
+    &Task_2,//punteron al objeto task
+    0//no se
+  );
 }
 
 void loop() {
@@ -1601,6 +1603,7 @@ switch (MenuActual){
       memoriaProgramadas.putUChar("dia_6",Programadas[libre].Dias[5]);
       memoriaProgramadas.putUChar("dia_7",Programadas[libre].Dias[6]);
       memoriaProgramadas.putBool("activa",Programadas[libre].Activa);
+      memoriaProgramadas.end();
       PantallaActual=Default;
       MenuActual=Default;
     break;
