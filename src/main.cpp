@@ -1402,8 +1402,7 @@ void setup() {
   tft.init();
   Serial.begin(9600);
   rtc.begin();
-  //rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));//
-  rtc.adjust(DateTime(2023, 11, 28, 9, 58, 0));
+  //rtc.adjust(DateTime(2023, 11, 28, 11, 22, 0));
   tft.setRotation(2);//la parte de los pines es la de arriva
   //touch_calibrate();
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
@@ -1434,7 +1433,6 @@ Serial.print("hora ahora"+String(fuck.hour())+String(fuck.minute()));
   for(uint8_t posicion=0;posicion<6;posicion++){
     memoriaProgramadas.begin(namespacesProgramadas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
     Programadas[posicion].Hora= {fuck.year(),fuck.month(),fuck.day(),memoriaProgramadas.getUChar("horas",Default),memoriaProgramadas.getUChar("minutos",Default)};
-    //Programadas[posicion].Hora.hour() = memoriaProgramadas.getUChar("horas",0);
     Programadas[posicion].Pastilla = memoriaProgramadas.getUChar("pastilla",Default);
     Programadas[posicion].Dias[0] = memoriaProgramadas.getUChar("dia_1",Default);
     Programadas[posicion].Dias[1] = memoriaProgramadas.getUChar("dia_2",Default);
@@ -1443,6 +1441,7 @@ Serial.print("hora ahora"+String(fuck.hour())+String(fuck.minute()));
     Programadas[posicion].Dias[4] = memoriaProgramadas.getUChar("dia_5",Default);
     Programadas[posicion].Dias[5] = memoriaProgramadas.getUChar("dia_6",Default);
     Programadas[posicion].Dias[6] = memoriaProgramadas.getUChar("dia_7",Default);
+    //memoriaProgramadas.putBool("activa",false);
     Programadas[posicion].Activa=memoriaProgramadas.getBool("activa",false);
     memoriaProgramadas.end();//cerramos el namespace para despues poder abrir otro
   }  
