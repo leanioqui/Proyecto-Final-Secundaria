@@ -1404,7 +1404,7 @@ void setup() {
   rtc.begin();
   //rtc.adjust(DateTime(2023, 11, 28, 11, 22, 0));
   tft.setRotation(2);//la parte de los pines es la de arriva
-  //touch_calibrate();
+  ledcAttachPin(12, 0);
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
   tft.setTouch(calData);
   pinMode(motor1Pin1,OUTPUT);
@@ -1415,7 +1415,7 @@ void setup() {
   pinMode(motor3Pin2,OUTPUT);
   pinMode(motor4Pin1,OUTPUT);
   pinMode(motor4Pin2,OUTPUT);
-  pinMode(infrarrojo,INPUT);
+  //pinMode(infrarrojo,INPUT);
   pinMode(bombaAgua,OUTPUT);
 
   for(uint8_t posicion=0;posicion<4;posicion++){
