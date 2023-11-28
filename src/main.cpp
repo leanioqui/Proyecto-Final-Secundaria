@@ -387,7 +387,7 @@ uint8_t tecladoTiempo(DateTime *actual){
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
- tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);
+ tft.setTextColor(TFT_WHITE,TFT_BLACK);
  tft.drawString("Seleccione la hora",13,39);
  dibujarRenglon(true);//mide 214x40px y esta en 13,60
  botonAtras();//mide 40x25px y esta en 0,0
@@ -782,7 +782,7 @@ uint8_t menuExistentes(){
  tft.fillScreen(TFT_BLACK);//color del fondo
  //tft.setTextFont(1); sino se especifica usa la predeterminada
  tft.setTextSize(2);
- tft.setTextColor(TFT_WHITE,TFT_TRANSPARENT);
+ tft.setTextColor(TFT_WHITE,TFT_BLACK);
  tft.drawString("ELIJA QUE MODIFICAR",6,40);
  botonAtras();//mide 40x25px y esta en 0,0
  char letras[2][12] = {"ALARMAS","PROGRAMADAS"};//texto de los botones
@@ -924,7 +924,7 @@ void opcionesAgua(uint8_t *cantidad){
  tft.setTextSize(2);
  tft.setTextColor(TFT_WHITE,TFT_BLACK);
  tft.drawString("Elija que cantidad",10,40);
- tft.drawString("de agua dispensara",10,60);
+ tft.drawString("de agua dispensada",10,60);
  botonAtras();//el boton para retroceder
  
  uint8_t cord_x=0, cord_y=80, ancho=240, alto=60;//una vez hallamos decidido bien estos parametros usamos las variables en la funcion init directamente para mas comodidad y prolijidad
@@ -1218,7 +1218,11 @@ uint8_t infoALarma(AlarmaVar *info,int numero){
     info->Activa=true;
     info->Proxima=rtc.now()+TimeSpan(0,info->Intervalo,0,0);//igualamos al tiempo actual sumandole 
     info->CantidadPastillas = (info->DuracionDias*24)/info->Intervalo;
-    //goto start;  
+    memoriaAlarma.begin(namespacesAlarmas[numero-1],false);
+    memoriaAlarma.putUChar("cantidad",info->CantidadPastillas);
+    memoriaAlarma.putBool("activa",info->Activa);
+    memoriaAlarma.end();
+    goto start;  
     break;
 
     case 3://eliminar
@@ -1399,6 +1403,7 @@ void setup() {
   Serial.begin(9600);
   rtc.begin();
   //rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));//
+  rtc.adjust(DateTime(2023, 11, 28, 9, 58, 0));
   tft.setRotation(2);//la parte de los pines es la de arriva
   //touch_calibrate();
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
@@ -1424,10 +1429,12 @@ void setup() {
     Alarma[posicion].Proxima = {Alarma[posicion].Proxima.year(),Alarma[posicion].Proxima.month(),memoriaAlarma.getUChar("hora",0),memoriaAlarma.getUChar("minuto",0)};
     memoriaAlarma.end();//cerramos el namespace para despues poder abrir otro
   }
-
+DateTime fuck=rtc.now();
+Serial.print("hora ahora"+String(fuck.hour())+String(fuck.minute()));
   for(uint8_t posicion=0;posicion<6;posicion++){
     memoriaProgramadas.begin(namespacesProgramadas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
-    //Programadas[posicion].Hora = memoriaProgramadas.getUChar("horas",0);
+    Programadas[posicion].Hora= {fuck.year(),fuck.month(),fuck.day(),memoriaProgramadas.getUChar("horas",Default),memoriaProgramadas.getUChar("minutos",Default)};
+    //Programadas[posicion].Hora.hour() = memoriaProgramadas.getUChar("horas",0);
     Programadas[posicion].Pastilla = memoriaProgramadas.getUChar("pastilla",Default);
     Programadas[posicion].Dias[0] = memoriaProgramadas.getUChar("dia_1",Default);
     Programadas[posicion].Dias[1] = memoriaProgramadas.getUChar("dia_2",Default);
@@ -1436,7 +1443,7 @@ void setup() {
     Programadas[posicion].Dias[4] = memoriaProgramadas.getUChar("dia_5",Default);
     Programadas[posicion].Dias[5] = memoriaProgramadas.getUChar("dia_6",Default);
     Programadas[posicion].Dias[6] = memoriaProgramadas.getUChar("dia_7",Default);
-    memoriaProgramadas.getBool("activa",false);
+    Programadas[posicion].Activa=memoriaProgramadas.getBool("activa",false);
     memoriaProgramadas.end();//cerramos el namespace para despues poder abrir otro
   }  
   xTaskCreatePinnedToCore(
@@ -1602,6 +1609,8 @@ switch (MenuActual){
       memoriaProgramadas.putUChar("dia_5",Programadas[libre].Dias[4]);
       memoriaProgramadas.putUChar("dia_6",Programadas[libre].Dias[5]);
       memoriaProgramadas.putUChar("dia_7",Programadas[libre].Dias[6]);
+      memoriaProgramadas.putUChar("horas",Programadas[libre].Hora.hour());
+      memoriaProgramadas.putUChar("minutos",Programadas[libre].Hora.minute());
       memoriaProgramadas.putBool("activa",Programadas[libre].Activa);
       memoriaProgramadas.end();
       PantallaActual=Default;
@@ -1714,6 +1723,7 @@ switch (MenuActual){
       break;
       
       case MANUAL:
+      modoManual();
       PantallaActual=Default;
       break;
 
