@@ -117,21 +117,24 @@ void dispensaAgua(){
   switch (cantidadAgua){
 
   case 0:  
-  digitalWrite(bombaAgua,LOW);  
+  digitalWrite(bombaAgua, HIGH);
     break;
 
   case 50:
   digitalWrite(bombaAgua,LOW);
   retrasoMillis(1500);
+  digitalWrite(bombaAgua, HIGH);
   
   case 100:
   digitalWrite(bombaAgua,LOW);
   retrasoMillis(3000);  
+  digitalWrite(bombaAgua, HIGH);
     break;
 
   case 150:
   digitalWrite(bombaAgua, LOW);//logica negativa
   retrasoMillis(5000);
+  digitalWrite(bombaAgua, HIGH);
     break;
   }
 }
@@ -154,7 +157,7 @@ estadoPrevio=digitalRead(infrarrojo);
   case 0:
     digitalWrite(motor1Pin1,HIGH);
     digitalWrite(motor1Pin2,LOW);
-    retrasoMillis(50);
+    retrasoMillis(120);
     while (estadoPrevio!=digitalRead(infrarrojo)){
       digitalWrite(motor1Pin1,HIGH);
       digitalWrite(motor1Pin2,LOW);
@@ -167,7 +170,7 @@ estadoPrevio=digitalRead(infrarrojo);
   case 1:
     digitalWrite(motor2Pin1,HIGH);
     digitalWrite(motor2Pin2,LOW);
-    retrasoMillis(50);  
+    retrasoMillis(120);  
     while (estadoPrevio!=digitalRead(infrarrojo)){
       digitalWrite(motor2Pin1,HIGH);
       digitalWrite(motor2Pin2,LOW);
@@ -180,7 +183,7 @@ estadoPrevio=digitalRead(infrarrojo);
   case 2:
     digitalWrite(motor3Pin1,HIGH);
     digitalWrite(motor3Pin2,LOW);
-    retrasoMillis(50);  
+    retrasoMillis(120);  
     while (estadoPrevio!=digitalRead(infrarrojo)){
       digitalWrite(motor3Pin1,HIGH);
       digitalWrite(motor3Pin2,LOW);
@@ -193,12 +196,12 @@ estadoPrevio=digitalRead(infrarrojo);
   case 3:
     digitalWrite(motor4Pin1,HIGH);
     digitalWrite(motor4Pin2,LOW);
-    retrasoMillis(50);
+    retrasoMillis(120);
     while (estadoPrevio!=digitalRead(infrarrojo)){
       digitalWrite(motor4Pin1,HIGH);
       digitalWrite(motor4Pin2,LOW);      
     }
-    digitalWrite(motor4Pin1,HIGH);
+    digitalWrite(motor4Pin1,LOW);
     digitalWrite(motor4Pin2,LOW);
       
   break;
@@ -315,9 +318,10 @@ void loop2 (void *parameter){
       for(uint8_t dia=0; dia<7; dia++){
         if(Programadas[posicion].Hora.hour()==ahora.hour() && Programadas[posicion].Hora.minute()==ahora.minute() && Programadas[posicion].Hora.second()==ahora.second() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
         Serial.println("RANG RANG");
+        tocaCancion();
         moverMotores(Programadas[posicion].Pastilla);
         dispensaAgua();
-        tocaCancion();
+        
         }
       }
     }
@@ -1402,7 +1406,7 @@ void setup() {
   tft.init();
   Serial.begin(9600);
   rtc.begin();
-  //rtc.adjust(DateTime(2023, 11, 28, 11, 22, 0));
+  rtc.adjust(DateTime(2023, 11, 29, 2, 37, 0));
   tft.setRotation(2);//la parte de los pines es la de arriva
   ledcAttachPin(12, 0);
   uint16_t calData[5] = { 258, 3487, 365, 3541, 2 };
@@ -1415,9 +1419,9 @@ void setup() {
   pinMode(motor3Pin2,OUTPUT);
   pinMode(motor4Pin1,OUTPUT);
   pinMode(motor4Pin2,OUTPUT);
-  //pinMode(infrarrojo,INPUT);
+  pinMode(infrarrojo,INPUT);
   pinMode(bombaAgua,OUTPUT);
-
+  digitalWrite(bombaAgua,HIGH);
   for(uint8_t posicion=0;posicion<4;posicion++){
     memoriaAlarma.begin(namespacesAlarmas[posicion],false);//accedemos al namespace corresponidente a cada alarma en modo lectura
     Alarma[posicion].Intervalo = memoriaAlarma.getUChar("intervalo",0);//igualamos todos los parametros de la alarma a los guardados en la flash
@@ -1454,6 +1458,7 @@ Serial.print("hora ahora"+String(fuck.hour())+String(fuck.minute()));
     &Task_2,//punteron al objeto task
     0//no se
   );
+  moverMotores(3);
 }
 
 void loop() {
@@ -1718,6 +1723,7 @@ switch (MenuActual){
 
       case CANCION:
       opcionesMusica(&cancionElegida);
+      tocaCancion();
       PantallaActual=Default;
       break;
       
