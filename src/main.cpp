@@ -20,7 +20,7 @@
 #define motor3Pin2 5
 #define motor4Pin1 17
 #define motor4Pin2 0
-#define infrarrojo 8
+#define infrarrojo 36
 #define bombaAgua 14
 
 bool verificados[4]={false,false,false,false};//son para comprobar si se setearon los valores a configurar
@@ -196,8 +196,8 @@ estadoPrevio=digitalRead(infrarrojo);
   case 3:
     digitalWrite(motor4Pin1,HIGH);
     digitalWrite(motor4Pin2,LOW);
-    retrasoMillis(120);
-    while (estadoPrevio!=digitalRead(infrarrojo)){
+    delay(150);
+    while (digitalRead(infrarrojo)!=LOW){
       digitalWrite(motor4Pin1,HIGH);
       digitalWrite(motor4Pin2,LOW);      
     }
@@ -304,7 +304,7 @@ void loop2 (void *parameter){
       if(Alarma[posicion].Proxima==rtc.now() && Alarma[posicion].Activa){
         moverMotores(Alarma[posicion].Pastilla);//-> funcion servomotor
         dispensaAgua();//->funcion bomba de agua
-        //tocaCancion();//->funcion de sonido alarma
+        tocaCancion();//->funcion de sonido alarma
         Serial.println("RING RING");
         Alarma[posicion].Proxima = Alarma[posicion].Proxima + TimeSpan(0,Alarma[posicion].Intervalo,0,0);//indicamos que la proxima vez que sonara la alarma sera pasado el intervalo del tiempo
         Alarma[posicion].CantidadPastillas--;
@@ -318,9 +318,14 @@ void loop2 (void *parameter){
       for(uint8_t dia=0; dia<7; dia++){
         if(Programadas[posicion].Hora.hour()==ahora.hour() && Programadas[posicion].Hora.minute()==ahora.minute() && Programadas[posicion].Hora.second()==ahora.second() && Programadas[posicion].Dias[dia]==ahora.dayOfTheWeek() && Programadas[posicion].Activa){
         Serial.println("RANG RANG");
-        tocaCancion();
+        //tocaCancion();
         moverMotores(Programadas[posicion].Pastilla);
-        dispensaAgua();
+        //dispensaAgua();
+        //digitalWrite(motor4Pin1,LOW);
+        //digitalWrite(motor4Pin2,HIGH);
+        //delay(1000);      
+        //digitalWrite(motor4Pin1,LOW);
+        //digitalWrite(motor4Pin2,LOW);
         
         }
       }
